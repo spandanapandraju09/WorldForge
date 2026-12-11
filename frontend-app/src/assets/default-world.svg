@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="pastelSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBFE" />
+      <stop offset="50%" stop-color="#DCEEFF" />
+      <stop offset="100%" stop-color="#F8F5FF" />
+    </linearGradient>
+    <radialGradient id="sunWash" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#FFDCE8" stop-opacity="0.72" />
+      <stop offset="55%" stop-color="#DCCBFF" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#FFFBFE" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="archFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#F8F5FF" stop-opacity="0.65" />
+    </linearGradient>
+    <linearGradient id="floorPastel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFE9FF" />
+      <stop offset="100%" stop-color="#DCEEFF" />
+    </linearGradient>
+    <linearGradient id="beaconGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A78BFA" />
+      <stop offset="50%" stop-color="#F472B6" />
+      <stop offset="100%" stop-color="#60A5FA" />
+    </linearGradient>
+  </defs>
+
+  <!-- Bright Pastel Sky -->
+  <rect width="1280" height="720" fill="url(#pastelSky)" />
+  <rect width="1280" height="720" fill="url(#sunWash)" />
+
+  <!-- Soft Floating Pastel Spheres -->
+  <circle cx="210" cy="150" r="68" fill="#FFDCE8" opacity="0.65" />
+  <circle cx="1055" cy="145" r="82" fill="#D8F5E8" opacity="0.65" />
+  <circle cx="910" cy="240" r="36" fill="#FFE8D6" opacity="0.75" />
+
+  <!-- Architectural Pastel Monoliths -->
+  <g stroke="#DCCBFF" stroke-width="2">
+    <rect x="130" y="255" width="90" height="165" rx="14" fill="#FFFFFF" opacity="0.82" />
+    <rect x="255" y="295" width="68" height="125" rx="12" fill="#FFE8D6" opacity="0.78" />
+    <rect x="960" y="285" width="76" height="135" rx="12" fill="#D8F5E8" opacity="0.8" />
+    <rect x="1065" y="240" width="96" height="180" rx="14" fill="#FFFFFF" opacity="0.82" />
+  </g>
+
+  <!-- Central Sunlit Atrium Portal -->
+  <g>
+    <path
+      d="M 410 420 L 460 155 Q 640 115 820 155 L 870 420 Z"
+      fill="url(#archFill)"
+      stroke="#DCCBFF"
+      stroke-width="2.5"
+    />
+    <path
+      d="M 470 420 L 505 200 Q 640 170 775 200 L 810 420 Z"
+      fill="#DCEEFF"
+      fill-opacity="0.45"
+      stroke="#FFFFFF"
+      stroke-width="2"
+    />
+    <circle cx="640" cy="295" r="56" fill="#FFFFFF" fill-opacity="0.72" stroke="#DCCBFF" stroke-width="2" />
+    <circle cx="640" cy="295" r="32" fill="#FFDCE8" fill-opacity="0.8" />
+    <circle cx="640" cy="295" r="12" fill="#8B5CF6" fill-opacity="0.85" />
+  </g>
+
+  <!-- Pastel Ground Plane -->
+  <polygon points="0,420 1280,420 1280,720 0,720" fill="url(#floorPastel)" />
+  <line x1="0" y1="420" x2="1280" y2="420" stroke="#C4B5FD" stroke-width="2" />
+
+  <!-- Perspective Spatial Floor Grid -->
+  <g stroke="#B79CED" stroke-opacity="0.42" stroke-width="1.25">
+    <line x1="640" y1="420" x2="-120" y2="720" />
+    <line x1="640" y1="420" x2="140" y2="720" />
+    <line x1="640" y1="420" x2="360" y2="720" />
+    <line x1="640" y1="420" x2="510" y2="720" />
+    <line x1="640" y1="420" x2="640" y2="720" stroke="#7C3AED" stroke-opacity="0.45" />
+    <line x1="640" y1="420" x2="770" y2="720" />
+    <line x1="640" y1="420" x2="920" y2="720" />
+    <line x1="640" y1="420" x2="1140" y2="720" />
+    <line x1="640" y1="420" x2="1400" y2="720" />
+
+    <line x1="0" y1="452" x2="1280" y2="452" />
+    <line x1="0" y1="490" x2="1280" y2="490" />
+    <line x1="0" y1="538" x2="1280" y2="538" />
+    <line x1="0" y1="596" x2="1280" y2="596" />
+    <line x1="0" y1="668" x2="1280" y2="668" />
+  </g>
+
+  <!-- Interactive Spatial Object -->
+  <g transform="translate(640, 525)">
+    <ellipse cx="0" cy="48" rx="82" ry="18" fill="#DCCBFF" fill-opacity="0.65" />
+    <polygon points="0,-44 38,0 0,44 -38,0" fill="url(#beaconGrad)" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2" />
+    <polygon points="0,-24 20,0 0,24 -20,0" fill="#FFFFFF" fill-opacity="0.55" />
+  </g>
+</svg>

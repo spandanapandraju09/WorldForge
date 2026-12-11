@@ -1,0 +1,286 @@
+/* ==========================================================================
+   Environment Upload Page Styles — Pastel Workspace
+   ========================================================================== */
+
+.wf-upload-page {
+  padding: 3.25rem 0 4.5rem;
+  min-height: calc(100vh - var(--navbar-height) - 180px);
+}
+
+.wf-upload-header {
+  max-width: 680px;
+  margin-bottom: 2.25rem;
+}
+
+.wf-upload-header__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0.75rem 0 0.65rem;
+}
+
+.wf-upload-header__desc {
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+}
+
+.wf-upload-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+/* White Dropzone with Pastel Lavender Dashed Border */
+.wf-dropzone {
+  position: relative;
+  border: 2px dashed #c8b2fa;
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  padding: 3.5rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+  cursor: pointer;
+}
+
+.wf-dropzone:hover {
+  border-color: var(--accent-purple);
+  background: var(--pastel-lavender-soft);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.wf-dropzone.is-dragging {
+  border-color: var(--accent-purple);
+  background: var(--pastel-lavender-soft);
+  box-shadow: 0 0 0 4px rgba(220, 203, 255, 0.55);
+  transform: scale(1.005);
+}
+
+.wf-dropzone__icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 1.25rem;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--pastel-lavender-soft), var(--pastel-pink-soft));
+  border: 1px solid var(--border-lavender);
+  color: var(--accent-purple);
+}
+
+.wf-dropzone__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+}
+
+.wf-dropzone__sub {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.35rem;
+}
+
+.wf-dropzone__browse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #5535be;
+  background: var(--pastel-lavender-soft);
+  border: 1px solid var(--border-lavender);
+  padding: 0.5rem 1.05rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 1.25rem;
+  transition: background var(--transition-fast);
+}
+
+.wf-dropzone:hover .wf-dropzone__browse-btn {
+  background: var(--pastel-lavender);
+}
+
+.wf-dropzone__specs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  padding: 0.5rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+/* Preview Card */
+.wf-preview-card {
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.wf-preview-card__media {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  aspect-ratio: 16 / 9;
+}
+
+.wf-preview-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wf-preview-card__badge {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+}
+
+.wf-preview-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.wf-preview-card__file {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.wf-preview-card__name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 360px;
+}
+
+.wf-preview-card__size {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.wf-preview-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* Validation & Info Alerts */
+.wf-alert {
+  margin-top: 1rem;
+  padding: 0.92rem 1.15rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.89rem;
+  font-weight: 500;
+}
+
+.wf-alert--error {
+  background: var(--pastel-pink-soft);
+  border: 1px solid var(--border-pink);
+  color: #9b244e;
+}
+
+.wf-alert--warning {
+  background: var(--pastel-peach-soft);
+  border: 1px solid #f4cda9;
+  color: #934a1b;
+}
+
+.wf-alert--info {
+  background: var(--pastel-blue-soft);
+  border: 1px solid var(--border-blue);
+  color: #1f558e;
+}
+
+/* Upload Footer Actions & Pastel Guidelines Card */
+.wf-upload-cta {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.wf-upload-guide {
+  padding: 1.6rem;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, var(--pastel-blue-soft) 0%, var(--pastel-lavender-soft) 100%);
+  border: 1px solid var(--border-blue);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.wf-upload-guide__title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wf-upload-guide__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.wf-upload-guide__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.wf-upload-guide__icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid var(--border-blue);
+  color: var(--accent-purple);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+@media (max-width: 920px) {
+  .wf-upload-layout {
+    grid-template-columns: 1fr;
+  }
+}
