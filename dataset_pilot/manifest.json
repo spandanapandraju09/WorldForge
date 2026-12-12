@@ -1,0 +1,264 @@
+{
+  "environment": "MiniWorld-Hallway-v0",
+  "observation": {
+    "format": "PNG",
+    "color": "RGB",
+    "dtype": "uint8"
+  },
+  "transition_definition": "action_t maps frame_t to frame_t_plus_1",
+  "actions": {
+    "0": "turn_left",
+    "1": "turn_right",
+    "2": "move_forward"
+  },
+  "episodes_requested": 12,
+  "episode_split_counts": {
+    "train": 8,
+    "validation": 2,
+    "test": 2
+  },
+  "transitions_recorded": 629,
+  "episodes": [
+    {
+      "episode_id": "episode_0000",
+      "seed": 2026,
+      "split": "train",
+      "steps_recorded": 34,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "move_forward",
+        "turn_left",
+        "move_forward",
+        "move_forward",
+        "turn_right"
+      ],
+      "frames_directory": "train/episode_0000"
+    },
+    {
+      "episode_id": "episode_0001",
+      "seed": 2027,
+      "split": "train",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "move_forward",
+        "turn_left",
+        "move_forward"
+      ],
+      "frames_directory": "train/episode_0001"
+    },
+    {
+      "episode_id": "episode_0002",
+      "seed": 2028,
+      "split": "train",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "turn_left",
+        "move_forward",
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "move_forward"
+      ],
+      "frames_directory": "train/episode_0002"
+    },
+    {
+      "episode_id": "episode_0003",
+      "seed": 2029,
+      "split": "train",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "turn_left",
+        "move_forward"
+      ],
+      "frames_directory": "train/episode_0003"
+    },
+    {
+      "episode_id": "episode_0004",
+      "seed": 2030,
+      "split": "train",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "move_forward",
+        "turn_left",
+        "move_forward",
+        "move_forward",
+        "turn_right"
+      ],
+      "frames_directory": "train/episode_0004"
+    },
+    {
+      "episode_id": "episode_0005",
+      "seed": 2031,
+      "split": "train",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "move_forward",
+        "turn_left",
+        "move_forward"
+      ],
+      "frames_directory": "train/episode_0005"
+    },
+    {
+      "episode_id": "episode_0006",
+      "seed": 2032,
+      "split": "train",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "turn_left",
+        "move_forward",
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "move_forward"
+      ],
+      "frames_directory": "train/episode_0006"
+    },
+    {
+      "episode_id": "episode_0007",
+      "seed": 2033,
+      "split": "train",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "turn_left",
+        "move_forward"
+      ],
+      "frames_directory": "train/episode_0007"
+    },
+    {
+      "episode_id": "episode_0008",
+      "seed": 2034,
+      "split": "validation",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "move_forward",
+        "turn_left",
+        "move_forward",
+        "move_forward",
+        "turn_right"
+      ],
+      "frames_directory": "validation/episode_0008"
+    },
+    {
+      "episode_id": "episode_0009",
+      "seed": 2035,
+      "split": "validation",
+      "steps_recorded": 18,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "move_forward",
+        "turn_left",
+        "move_forward"
+      ],
+      "frames_directory": "validation/episode_0009"
+    },
+    {
+      "episode_id": "episode_0010",
+      "seed": 2036,
+      "split": "test",
+      "steps_recorded": 60,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "turn_left",
+        "move_forward",
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "move_forward"
+      ],
+      "frames_directory": "test/episode_0010"
+    },
+    {
+      "episode_id": "episode_0011",
+      "seed": 2037,
+      "split": "test",
+      "steps_recorded": 37,
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "action_pattern": [
+        "move_forward",
+        "move_forward",
+        "turn_right",
+        "move_forward",
+        "turn_left",
+        "move_forward"
+      ],
+      "frames_directory": "test/episode_0011"
+    }
+  ],
+  "transitions_file": "transitions.csv"
+}

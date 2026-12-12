@@ -1,0 +1,249 @@
+{
+  "model": "compact frame-wise convolutional VAE",
+  "temporal_modeling": false,
+  "latent_shape_per_frame": [
+    16,
+    8,
+    10
+  ],
+  "latent_scalars_per_frame": 1280,
+  "input_scalars_per_frame": 14400,
+  "device": "cpu",
+  "best_epoch": 40,
+  "beta_kl": 1e-06,
+  "splits": {
+    "train": {
+      "frames": 462,
+      "mse": 0.003102575724720083,
+      "psnr_db": 25.082776098528466,
+      "mae": 0.019132252237295887,
+      "ssim": 0.8626407703537962
+    },
+    "validation": {
+      "frames": 80,
+      "mse": 0.006524123190320097,
+      "psnr_db": 21.854778470843783,
+      "mae": 0.03392727090977132,
+      "ssim": 0.7587519705295562
+    },
+    "test": {
+      "frames": 99,
+      "mse": 0.003325696830503111,
+      "psnr_db": 24.781173434630603,
+      "mae": 0.02073470312123648,
+      "ssim": 0.8512007871059456
+    }
+  },
+  "validation_temporal_delta": {
+    "adjacent_pairs": 78,
+    "delta_mae": 0.04148138080460903
+  },
+  "test_temporal_delta": {
+    "adjacent_pairs": 97,
+    "delta_mae": 0.020275425278674493
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.09161065220832824,
+      "validation_loss": 0.08749561260143916
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.06386476084589958,
+      "validation_loss": 0.06240247810880343
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.05442684516310692,
+      "validation_loss": 0.05965869873762131
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.05251389642556508,
+      "validation_loss": 0.05920481185118357
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.05117343813180923,
+      "validation_loss": 0.05706219747662544
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.04543406292796135,
+      "validation_loss": 0.05335813636581103
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.043241642663876215,
+      "validation_loss": 0.05124268804987272
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.03702844927708308,
+      "validation_loss": 0.04975245147943497
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.03386635035276413,
+      "validation_loss": 0.04942194993297259
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.031598983829220134,
+      "validation_loss": 0.04834816977381706
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.030084088196357092,
+      "validation_loss": 0.05006218825777372
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.029144911964734396,
+      "validation_loss": 0.04798654466867447
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.030021621286869048,
+      "validation_loss": 0.04758681356906891
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.02807638483742873,
+      "validation_loss": 0.047197893261909485
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.027237073456247648,
+      "validation_loss": 0.04562371224164963
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.026519042005141578,
+      "validation_loss": 0.04532384624083837
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.027487294872601827,
+      "validation_loss": 0.04513652250170708
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.02596190186838309,
+      "validation_loss": 0.04463020587960879
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.0250765518595775,
+      "validation_loss": 0.044400282204151154
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.02461526294549306,
+      "validation_loss": 0.043979709347089134
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.024292866885662078,
+      "validation_loss": 0.04378903160492579
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.024283289164304733,
+      "validation_loss": 0.04356638963023821
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.023958431432644527,
+      "validation_loss": 0.04337245970964432
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.023750918358564375,
+      "validation_loss": 0.04316295435031255
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.023559595271945,
+      "validation_loss": 0.042920646568139396
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.023707272857427596,
+      "validation_loss": 0.04288803165157636
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.023236912364761036,
+      "validation_loss": 0.04252352938055992
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.02313598319888115,
+      "validation_loss": 0.04233098899324735
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.022840702161192893,
+      "validation_loss": 0.04202944537003835
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.023624237378438315,
+      "validation_loss": 0.041856383283933006
+    },
+    {
+      "epoch": 31,
+      "train_loss": 0.023242147887746492,
+      "validation_loss": 0.041535561283429466
+    },
+    {
+      "epoch": 32,
+      "train_loss": 0.022611252715190253,
+      "validation_loss": 0.04075202470024427
+    },
+    {
+      "epoch": 33,
+      "train_loss": 0.022449632237354914,
+      "validation_loss": 0.04060606906811396
+    },
+    {
+      "epoch": 34,
+      "train_loss": 0.02217635711034139,
+      "validation_loss": 0.03908557941516241
+    },
+    {
+      "epoch": 35,
+      "train_loss": 0.02187685196598371,
+      "validation_loss": 0.0383570504685243
+    },
+    {
+      "epoch": 36,
+      "train_loss": 0.022106011832753816,
+      "validation_loss": 0.03729278345902761
+    },
+    {
+      "epoch": 37,
+      "train_loss": 0.02163813648124536,
+      "validation_loss": 0.03596546997626623
+    },
+    {
+      "epoch": 38,
+      "train_loss": 0.021078631406029065,
+      "validation_loss": 0.034537127862373986
+    },
+    {
+      "epoch": 39,
+      "train_loss": 0.020493820557991663,
+      "validation_loss": 0.034033347542087235
+    },
+    {
+      "epoch": 40,
+      "train_loss": 0.020862087979912756,
+      "validation_loss": 0.033758037413160004
+    }
+  ],
+  "checkpoint": "frame_vae.pt",
+  "interpretation": "Frame-wise baseline only; it does not encode temporal context or demonstrate causal video compression."
+}
