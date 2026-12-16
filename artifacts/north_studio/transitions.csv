@@ -1,0 +1,13 @@
+episode_id,split,step,frame_t,action_id,action_name,frame_t_plus_1
+episode_0000,train,0,train/episode_0000/frame_000000.png,2,move_forward,train/episode_0000/frame_000001.png
+episode_0000,train,1,train/episode_0000/frame_000001.png,2,move_forward,train/episode_0000/frame_000002.png
+episode_0000,train,2,train/episode_0000/frame_000002.png,1,turn_right,train/episode_0000/frame_000003.png
+episode_0000,train,3,train/episode_0000/frame_000003.png,2,move_forward,train/episode_0000/frame_000004.png
+episode_0000,train,4,train/episode_0000/frame_000004.png,2,move_forward,train/episode_0000/frame_000005.png
+episode_0000,train,5,train/episode_0000/frame_000005.png,0,turn_left,train/episode_0000/frame_000006.png
+episode_0000,train,6,train/episode_0000/frame_000006.png,2,move_forward,train/episode_0000/frame_000007.png
+episode_0000,train,7,train/episode_0000/frame_000007.png,0,turn_left,train/episode_0000/frame_000008.png
+episode_0000,train,8,train/episode_0000/frame_000008.png,2,move_forward,train/episode_0000/frame_000009.png
+episode_0000,train,9,train/episode_0000/frame_000009.png,1,turn_right,train/episode_0000/frame_000010.png
+episode_0000,train,10,train/episode_0000/frame_000010.png,2,move_forward,train/episode_0000/frame_000011.png
+episode_0000,train,11,train/episode_0000/frame_000011.png,2,move_forward,train/episode_0000/frame_000012.png

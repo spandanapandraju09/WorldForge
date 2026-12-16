@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Forge · Sequence review</title>
+<style>
+body{max-width:1000px;margin:3vh auto;padding:0 4vw;background:#111918;color:#f4f6ef;font:16px system-ui}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:24px;letter-spacing:-.8px}span,a{color:#91dbbd}
+select,button{background:#233331;border:1px solid #465753;border-radius:6px;color:inherit;padding:9px;font:inherit}
+button,select,input{cursor:pointer}button:disabled{opacity:.35}input{flex:1;min-width:80px;accent-color:#91dbbd}
+img{display:block;width:100%;height:65vh;object-fit:contain;background:#090f0e;margin:16px 0}
+footer{font-size:14px;border-top:1px solid #384442;padding:16px 0;margin-top:16px}
+</style>
+<header><h1>World Forge <span>/</span> Sequence review</h1><select aria-label="Sequence" id="scene"></select></header>
+<a id="original" target="_blank"><img id="frame" alt="MiniWorld camera frame"></a>
+<nav><button id="prev">← Back</button><input type="range" min="0" value="0" aria-label="Frame" id="scrub"><button id="next">Next →</button></nav>
+<footer><strong id="position"></strong><span id="action"></span><a id="full" target="_blank">Open 1920 × 1440 PNG ↗</a></footer>
+<script>
+const clips=[{"name": "Hallway", "split": "train", "frames": ["train/episode_0000/frame_000000.png", "train/episode_0000/frame_000001.png", "train/episode_0000/frame_000002.png", "train/episode_0000/frame_000003.png", "train/episode_0000/frame_000004.png", "train/episode_0000/frame_000005.png"], "actions": ["move forward", "move forward", "move forward", "move forward", "move forward"]}, {"name": "FourRooms", "split": "train", "frames": ["train/episode_0001/frame_000010.png", "train/episode_0001/frame_000011.png", "train/episode_0001/frame_000012.png", "train/episode_0001/frame_000013.png", "train/episode_0001/frame_000014.png", "train/episode_0001/frame_000015.png", "train/episode_0001/frame_000016.png"], "actions": ["turn right", "turn right", "move forward", "turn right", "turn right", "turn right"]}, {"name": "RoomObjects", "split": "train", "frames": ["train/episode_0002/frame_000008.png", "train/episode_0002/frame_000009.png", "train/episode_0002/frame_000010.png", "train/episode_0002/frame_000011.png", "train/episode_0002/frame_000012.png", "train/episode_0002/frame_000013.png", "train/episode_0002/frame_000014.png", "train/episode_0002/frame_000015.png", "train/episode_0002/frame_000016.png"], "actions": ["move forward", "move forward", "move forward", "turn left", "turn left", "turn left", "move forward", "move forward"]}, {"name": "Hallway", "split": "validation", "frames": ["validation/episode_0003/frame_000000.png", "validation/episode_0003/frame_000001.png", "validation/episode_0003/frame_000002.png", "validation/episode_0003/frame_000003.png", "validation/episode_0003/frame_000004.png"], "actions": ["move forward", "move forward", "move forward", "turn right"]}, {"name": "FourRooms", "split": "validation", "frames": ["validation/episode_0004/frame_000010.png", "validation/episode_0004/frame_000011.png", "validation/episode_0004/frame_000012.png", "validation/episode_0004/frame_000013.png", "validation/episode_0004/frame_000014.png", "validation/episode_0004/frame_000015.png", "validation/episode_0004/frame_000016.png"], "actions": ["turn left", "move forward", "move forward", "move forward", "move forward", "move forward"]}, {"name": "RoomObjects", "split": "validation", "frames": ["validation/episode_0005/frame_000000.png", "validation/episode_0005/frame_000001.png", "validation/episode_0005/frame_000002.png", "validation/episode_0005/frame_000003.png", "validation/episode_0005/frame_000004.png", "validation/episode_0005/frame_000005.png", "validation/episode_0005/frame_000006.png", "validation/episode_0005/frame_000007.png", "validation/episode_0005/frame_000008.png", "validation/episode_0005/frame_000009.png", "validation/episode_0005/frame_000010.png", "validation/episode_0005/frame_000011.png"], "actions": ["move forward", "move forward", "move forward", "move forward", "move forward", "move forward", "turn left", "move forward", "move forward", "move forward", "move forward"]}, {"name": "Hallway", "split": "test", "frames": ["test/episode_0006/frame_000009.png", "test/episode_0006/frame_000010.png", "test/episode_0006/frame_000011.png", "test/episode_0006/frame_000012.png", "test/episode_0006/frame_000013.png"], "actions": ["turn left", "move forward", "move forward", "move forward"]}, {"name": "FourRooms", "split": "test", "frames": ["test/episode_0007/frame_000012.png", "test/episode_0007/frame_000013.png", "test/episode_0007/frame_000014.png"], "actions": ["move forward", "move forward"]}, {"name": "RoomObjects", "split": "test", "frames": ["test/episode_0008/frame_000006.png", "test/episode_0008/frame_000007.png", "test/episode_0008/frame_000008.png", "test/episode_0008/frame_000009.png", "test/episode_0008/frame_000010.png", "test/episode_0008/frame_000011.png", "test/episode_0008/frame_000012.png"], "actions": ["move forward", "move forward", "move forward", "turn left", "turn left", "turn left"]}];
+const get=id=>document.getElementById(id);
+clips.forEach((c,i)=>get('scene').add(new Option(c.name+' · '+c.split+' · '+c.frames.length+' frames',i)));
+function show(index){
+ const clip=clips[get('scene').selectedIndex],last=clip.frames.length-1;
+ const i=Math.max(0,Math.min(index,last));
+ get('scrub').max=last;
+ get('scrub').value=i;
+ get('frame').src=get('original').href=get('full').href='native/'+clip.frames[i];
+ get('position').textContent='Frame '+(i+1)+' of '+(last+1);
+ get('action').textContent=i===last?'End of clip':'Next action · '+clip.actions[i];
+ get('prev').disabled=i===0;
+ get('next').disabled=i===last;
+}
+get('scene').onchange=()=>show(0);
+get('scrub').oninput=e=>show(+e.target.value);
+get('prev').onclick=()=>show(+get('scrub').value-1);
+get('next').onclick=()=>show(+get('scrub').value+1);
+show(0);
+</script></html>

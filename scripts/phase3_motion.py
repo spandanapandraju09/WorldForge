@@ -38,7 +38,7 @@ class MotionVAE(nn.Module):
     def baseline(self,x,a):
         return self.warp(x,self.grids[a])
 
-    def decode(self,x,a,context,z):
+    def sampling_grid(self,x,a,context,z):
         flow=self.decoder(torch.cat((context,z),1))
         flow=F.interpolate(flow,size=x.shape[-2:],mode='bilinear',align_corners=False)
         forward=(a==2).view(-1,1,1,1)
@@ -46,13 +46,19 @@ class MotionVAE(nn.Module):
         inv_depth=(flow[:,0:1].clamp(-3.,1.9)).exp()/7.
         radial=self.uv*(1/7.-inv_depth)*self.forward_m*forward
         offset=flow[:,1:].tanh()*self.pixel*(.35+2*forward)
-        return self.warp(x,self.grids[a]+radial+offset)
+        return self.grids[a]+radial+offset
 
-    def forward(self,x,a,target=None):
+    def decode(self,x,a,context,z):
+        return self.warp(x,self.sampling_grid(x,a,context,z))
+
+    def context_features(self,x,a):
         thumb=F.avg_pool2d(x,4)
         xy=F.avg_pool2d(self.uv,4).expand(len(x),-1,-1,-1)
         actions=F.one_hot(a,3).to(x.dtype)[:,:,None,None].expand(-1,-1,45,80)
-        ctx=self.context(torch.cat((thumb,xy,actions),1))
+        return self.context(torch.cat((thumb,xy,actions),1))
+
+    def forward(self,x,a,target=None):
+        ctx=self.context_features(x,a)
         pm,pl=self.prior(ctx).chunk(2,1)
         pred=self.decode(x,a,ctx,pm)
         if target is None:
