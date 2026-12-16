@@ -51,13 +51,13 @@ class FrameVAE(nn.Module):
         )
 
     def encode(self, image: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        # Pad 60px height to 64 so three stride-2 layers divide cleanly.
+        # Pad both 60 and 180 pixel heights for three stride-2 layers.
         features = self.encoder(F.pad(image, (0, 0, 2, 2)))
         return self.to_mu(features), self.to_logvar(features).clamp(-12, 8)
 
     def decode(self, latent: torch.Tensor) -> torch.Tensor:
-        # Decode to 64x80, then remove the symmetric encoder padding.
-        return self.decoder(latent)[..., 2:62, :80].sigmoid()
+        # Remove the symmetric encoder padding.
+        return self.decoder(latent)[..., 2:-2, :].sigmoid()
 
     def forward(self, image: torch.Tensor, sample: bool = True):
         mu, logvar = self.encode(image)
@@ -132,7 +132,8 @@ def temporal_delta_mae(model, root: Path, split: str, device) -> dict:
 def save_preview(model, dataset: FrameDataset, output: Path, device, count: int = 8):
     model.eval()
     paths = dataset.paths[:count]
-    tile_w, tile_h, scale = 260, 220, 3
+    height, width = dataset[0].shape[-2:]
+    tile_w, tile_h = round(width * 180 / height) + 20, 220
     canvas = Image.new("RGB", (tile_w * 2, tile_h * len(paths)), (242, 242, 242))
     draw = ImageDraw.Draw(canvas)
     with torch.no_grad():
@@ -145,8 +146,8 @@ def save_preview(model, dataset: FrameDataset, output: Path, device, count: int 
             recon_array = (recon.squeeze(0).cpu().permute(1, 2, 0).numpy() * 255).clip(0, 255).astype(np.uint8)
             decoded = Image.fromarray(recon_array)
             y = index * tile_h + 26
-            canvas.paste(original.resize((240, 180)), (10, y))
-            canvas.paste(decoded.resize((240, 180)), (tile_w + 10, y))
+            canvas.paste(original.resize((tile_w - 20, 180)), (10, y))
+            canvas.paste(decoded.resize((tile_w - 20, 180)), (tile_w + 10, y))
             draw.text((10, y - 20), f"Original {path.parent.name}/{path.name}", fill=(10, 10, 10))
             draw.text((tile_w + 10, y - 20), "VAE reconstruction", fill=(10, 10, 10))
     canvas.save(output)
@@ -175,6 +176,11 @@ def main() -> int:
     train_data = FrameDataset(args.dataset, "train")
     validation_data = FrameDataset(args.dataset, "validation")
     test_data = FrameDataset(args.dataset, "test")
+    input_shape = list(train_data[0].shape)
+    _, height, width = input_shape
+    if (width, height) not in ((80, 60), (320, 180)):
+        parser.error("Use 80x60 MiniWorld frames or the 320x180 Blender training copies.")
+    latent_shape = [16, (height + 4) // 8, width // 8]
     generator = torch.Generator().manual_seed(args.seed)
     train_loader = DataLoader(train_data, batch_size=args.batch_size, shuffle=True, generator=generator)
     validation_loader = DataLoader(validation_data, batch_size=args.batch_size, shuffle=False)
@@ -235,7 +241,7 @@ def main() -> int:
         {
             "model_state_dict": best_state,
             "latent_channels": 16,
-            "input_shape": [3, 60, 80],
+            "input_shape": input_shape,
             "dataset_manifest": str(args.dataset / "manifest.json"),
             "best_epoch": best_epoch,
             "seed": args.seed,
@@ -246,9 +252,9 @@ def main() -> int:
     metrics = {
         "model": "compact frame-wise convolutional VAE",
         "temporal_modeling": False,
-        "latent_shape_per_frame": [16, 8, 10],
-        "latent_scalars_per_frame": 1280,
-        "input_scalars_per_frame": 14400,
+        "latent_shape_per_frame": latent_shape,
+        "latent_scalars_per_frame": int(np.prod(latent_shape)),
+        "input_scalars_per_frame": int(np.prod(input_shape)),
         "device": str(device),
         "best_epoch": best_epoch,
         "beta_kl": beta,

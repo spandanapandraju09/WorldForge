@@ -48,11 +48,9 @@ class ActionConditionedVAE(nn.Module):
     def __init__(self, action_count: int, latent_channels: int = 16):
         super().__init__()
         self.latent_channels = latent_channels
-        self.frame_encoder = nn.Sequential(
-            nn.Conv2d(3, 32, 4, stride=2, padding=1), nn.SiLU(),
-            nn.Conv2d(32, 64, 4, stride=2, padding=1), nn.SiLU(),
-            nn.Conv2d(64, 128, 4, stride=2, padding=1), nn.SiLU(),
-        )
+        self.frame_block1 = nn.Sequential(nn.Conv2d(3, 32, 4, stride=2, padding=1), nn.SiLU())
+        self.frame_block2 = nn.Sequential(nn.Conv2d(32, 64, 4, stride=2, padding=1), nn.SiLU())
+        self.frame_block3 = nn.Sequential(nn.Conv2d(64, 128, 4, stride=2, padding=1), nn.SiLU())
         self.posterior_encoder = nn.Sequential(
             nn.Conv2d(6, 32, 4, stride=2, padding=1), nn.SiLU(),
             nn.Conv2d(32, 64, 4, stride=2, padding=1), nn.SiLU(),
@@ -65,32 +63,42 @@ class ActionConditionedVAE(nn.Module):
         self.prior_mu = nn.Conv2d(128, latent_channels, 1)
         self.prior_logvar = nn.Conv2d(128, latent_channels, 1)
         self.decoder_input = nn.Sequential(nn.Conv2d(128 + latent_channels, 128, 1), nn.SiLU())
-        self.decoder = nn.Sequential(
-            nn.ConvTranspose2d(128, 64, 4, stride=2, padding=1), nn.SiLU(),
-            nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1), nn.SiLU(),
-            nn.ConvTranspose2d(32, 3, 4, stride=2, padding=1),
-        )
+        self.up1 = nn.ConvTranspose2d(128, 64, 4, stride=2, padding=1)
+        self.fuse1 = nn.Sequential(nn.Conv2d(128, 64, 3, padding=1), nn.SiLU())
+        self.up2 = nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1)
+        self.fuse2 = nn.Sequential(nn.Conv2d(64, 32, 3, padding=1), nn.SiLU())
+        self.up3 = nn.ConvTranspose2d(32, 16, 4, stride=2, padding=1)
+        self.fuse3 = nn.Sequential(nn.Conv2d(19, 16, 3, padding=1), nn.SiLU())
+        self.output = nn.Conv2d(16, 3, 3, padding=1)
 
     @staticmethod
     def _pad(image):
         return F.pad(image, (0, 0, 2, 2))
 
     def encode_prior(self, current, action):
-        features = self.frame_encoder(self._pad(current))
-        action_map = self.action_embedding(action)[:, :, None, None].expand(-1, -1, 8, 10)
+        padded = self._pad(current)
+        skip1 = self.frame_block1(padded)
+        skip2 = self.frame_block2(skip1)
+        features = self.frame_block3(skip2)
+        action_map = self.action_embedding(action)[:, :, None, None].expand(-1, -1, *features.shape[-2:])
         conditioned = self.prior_features(torch.cat((features, action_map), dim=1))
-        return self.prior_mu(conditioned), self.prior_logvar(conditioned).clamp(-12, 8), features
+        skips = (skip1, skip2, padded)
+        return self.prior_mu(conditioned), self.prior_logvar(conditioned).clamp(-12, 8), features, skips
 
     def encode_posterior(self, current, target):
         features = self.posterior_encoder(self._pad(torch.cat((current, target), dim=1)))
         return self.posterior_mu(features), self.posterior_logvar(features).clamp(-12, 8)
 
-    def decode(self, source_features, latent):
-        decoded = self.decoder(self.decoder_input(torch.cat((source_features, latent), dim=1)))
-        return decoded[..., 2:62, :80].sigmoid()
+    def decode(self, source_features, skips, latent):
+        skip1, skip2, padded_current = skips
+        decoded = self.decoder_input(torch.cat((source_features, latent), dim=1))
+        decoded = self.fuse1(torch.cat((self.up1(decoded), skip2), dim=1))
+        decoded = self.fuse2(torch.cat((self.up2(decoded), skip1), dim=1))
+        decoded = self.fuse3(torch.cat((self.up3(decoded), padded_current), dim=1))
+        return self.output(decoded)[..., 2:-2, :].sigmoid()
 
     def forward(self, current, action, target=None, sample=True):
-        prior_mu, prior_logvar, source_features = self.encode_prior(current, action)
+        prior_mu, prior_logvar, source_features, skips = self.encode_prior(current, action)
         if target is None:
             latent_mu, latent_logvar = prior_mu, prior_logvar
         else:
@@ -99,7 +107,7 @@ class ActionConditionedVAE(nn.Module):
             latent = latent_mu + torch.randn_like(latent_mu) * torch.exp(0.5 * latent_logvar)
         else:
             latent = latent_mu
-        prediction = self.decode(source_features, latent)
+        prediction = self.decode(source_features, skips, latent)
         return prediction, latent_mu, latent_logvar, prior_mu, prior_logvar
 
 
@@ -149,7 +157,8 @@ def evaluate(model, loader, device):
 def save_preview(model, dataset, output, device, count=8):
     model.eval()
     chosen = [dataset[index] for index in range(min(count, len(dataset)))]
-    tile_w, tile_h = 260, 220
+    height, width = chosen[0][0].shape[-2:]
+    tile_w, tile_h = round(width * 180 / height) + 20, 220
     canvas = Image.new("RGB", (tile_w * 3, tile_h * len(chosen)), (242, 242, 242))
     draw = ImageDraw.Draw(canvas)
     with torch.no_grad():
@@ -161,7 +170,7 @@ def save_preview(model, dataset, output, device, count=8):
             y = i * tile_h + 26
             for col, tensor in enumerate(imgs):
                 array = (tensor.permute(1, 2, 0).numpy() * 255).clip(0, 255).astype(np.uint8)
-                canvas.paste(Image.fromarray(array).resize((240, 180)), (col * tile_w + 10, y))
+                canvas.paste(Image.fromarray(array).resize((tile_w - 20, 180)), (col * tile_w + 10, y))
             draw.text((10, y - 20), "Current frame", fill=(10, 10, 10))
             draw.text((tile_w + 10, y - 20), "Recorded next frame", fill=(10, 10, 10))
             draw.text((2 * tile_w + 10, y - 20), "VAE prediction", fill=(10, 10, 10))
@@ -181,6 +190,9 @@ def main():
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
+    # Small pilot images train faster without a large CPU thread pool.
+    torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
     if torch.cuda.is_available():
         device = torch.device("cuda")
     elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
@@ -193,6 +205,11 @@ def main():
     train = TransitionDataset(args.dataset, "train")
     validation = TransitionDataset(args.dataset, "validation")
     test = TransitionDataset(args.dataset, "test")
+    input_shape = list(train[0][0].shape)
+    _, height, width = input_shape
+    if (width, height) not in ((80, 60), (320, 180)):
+        parser.error("Use 80x60 MiniWorld frames or the 320x180 Blender training copies.")
+    latent_shape = [16, (height + 4) // 8, width // 8]
     generator = torch.Generator().manual_seed(args.seed)
     train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, generator=generator)
     validation_loader = DataLoader(validation, batch_size=args.batch_size, shuffle=False)
@@ -249,6 +266,7 @@ def main():
         "model_state_dict": best_state,
         "latent_channels": 16,
         "action_count": action_count,
+        "input_shape": input_shape,
         "best_epoch": best_epoch,
         "seed": args.seed,
         "dataset_manifest": str(args.dataset / "manifest.json"),
@@ -257,9 +275,9 @@ def main():
         "model": "one-step action-conditioned conditional VAE",
         "prediction_target": "frame_t_plus_1 from frame_t and action_id",
         "temporal_context_frames": 1,
-        "latent_shape_per_transition": [16, 8, 10],
-        "latent_scalars_per_transition": 1280,
-        "input_scalars_per_frame": 14400,
+        "latent_shape_per_transition": latent_shape,
+        "latent_scalars_per_transition": int(np.prod(latent_shape)),
+        "input_scalars_per_frame": int(np.prod(input_shape)),
         "device": str(device),
         "beta_kl": beta,
         "best_epoch": best_epoch,

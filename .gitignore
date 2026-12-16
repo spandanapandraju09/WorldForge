@@ -2,3 +2,11 @@ node_modules/
 dist/
 .env
 .env.local
+
+# Local Blender recovery files, Phase 2 captures and cached modules
+*.blend[0-9]*
+__pycache__/
+/artifacts/phase2/
+
+.venv/
+/artifacts/phase3/
