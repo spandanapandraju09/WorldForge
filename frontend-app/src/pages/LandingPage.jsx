@@ -4,13 +4,16 @@ import {
   ArrowRight,
   Atom,
   Box,
+  Compass,
   Cpu,
   Gamepad2,
   ImagePlus,
   Info,
   Layers,
+  MousePointerClick,
   Radio,
   Rocket,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -18,26 +21,64 @@ import Footer from '../components/Footer';
 import Button from '../components/Button';
 import HeroWorldCanvas from '../components/HeroWorldCanvas';
 
+const CORE_FEATURES = [
+  {
+    title: 'Action-Conditioned Simulation',
+    description:
+      'Every movement and interaction command is captured as a structured control signal, conditioning how the simulated world state evolves step by step.',
+    icon: SlidersHorizontal,
+    tag: 'Control Conditioning',
+    pastel: 'lavender',
+  },
+  {
+    title: 'Dynamic World Generation',
+    description:
+      'Designed around an Action-Conditioned Diffusion Transformer and Causal VAE pipeline to synthesize spatially coherent future environment frames.',
+    icon: Sparkles,
+    tag: 'DiT + Causal VAE',
+    pastel: 'pink',
+  },
+  {
+    title: 'Interactive Environment',
+    description:
+      'Turn any static starting snapshot into a responsive workspace controlled directly via WASD movement, object interaction, and simulation state toggles.',
+    icon: MousePointerClick,
+    tag: 'WASD + E + Space',
+    pastel: 'blue',
+  },
+  {
+    title: 'Real-Time Exploration',
+    description:
+      'Navigate, pause, reset, and compare initial vs. simulated world states inside a responsive low-latency control center built for iterative experiments.',
+    icon: Compass,
+    tag: 'Live Telemetry',
+    pastel: 'mint',
+  },
+];
+
 const HOW_IT_WORKS_STEPS = [
   {
     number: '01',
-    title: '01 – Initialize Environment',
-    description: 'Upload an image to define your starting world.',
+    title: 'Upload an environment',
+    description:
+      'Drop in a PNG, JPG, or WEBP snapshot to define your starting world state, or launch directly with our built-in sample scene.',
     icon: ImagePlus,
     pastel: 'pink',
   },
   {
     number: '02',
-    title: '02 – Define Actions',
-    description: 'Control the environment through keyboard actions.',
+    title: 'Perform actions',
+    description:
+      'Steer and interact inside the workspace using keyboard shortcuts (W, A, S, D, E, Space) or clickable control pads.',
     icon: Gamepad2,
     pastel: 'lavender',
   },
   {
     number: '03',
-    title: '03 – Generate Future Worlds',
-    description: 'The AI model predicts and generates future environment frames.',
-    icon: Sparkles,
+    title: 'Explore generated results',
+    description:
+      'Monitor frame progression, review the live action timeline, and inspect initial vs. future world states side by side.',
+    icon: Compass,
     pastel: 'blue',
   },
 ];
@@ -81,8 +122,8 @@ const PROJECT_TECHNOLOGIES = [
 ];
 
 /**
- * WorldForge Landing Page presenting the bright pastel AI startup showcase,
- * three-step workflow, technology architecture, and navigation.
+ * WorldForge Landing Page — bright pastel AI startup homepage featuring Hero,
+ * interactive simulation preview, Features, How It Works, Architecture, and CTA.
  */
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -98,8 +139,8 @@ export default function LandingPage() {
     }
   }, [location.hash]);
 
-  const scrollToHowItWorks = () => {
-    const el = document.getElementById('how-it-works');
+  const scrollToSection = (sectionId) => {
+    const el = document.getElementById(sectionId);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -119,7 +160,7 @@ export default function LandingPage() {
               <div className="wf-hero__eyebrow">
                 <span className="wf-badge wf-badge--lavender">
                   <span className="wf-dot wf-dot--pulse" />
-                  GENERATIVE WORLD MODEL SIMULATOR
+                  ACTION-CONDITIONED WORLD MODEL SIMULATOR
                 </span>
               </div>
 
@@ -130,8 +171,9 @@ export default function LandingPage() {
               </h1>
 
               <p className="wf-hero__subtitle">
-                Transform static environments into interactive simulated worlds using
-                action-conditioned generative AI.
+                WorldForge turns a single static scene into an interactive simulated environment.
+                Define movement and interaction commands, preview spatial state transitions, and
+                explore how action-conditioned generative AI models future worlds.
               </p>
 
               <div className="wf-hero__cta">
@@ -139,7 +181,7 @@ export default function LandingPage() {
                   <Rocket size={18} aria-hidden="true" />
                   Launch Simulator
                 </Button>
-                <Button variant="secondary" size="lg" onClick={scrollToHowItWorks}>
+                <Button variant="secondary" size="lg" onClick={() => scrollToSection('how-it-works')}>
                   Explore How It Works
                   <ArrowRight size={17} aria-hidden="true" />
                 </Button>
@@ -167,15 +209,49 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Features Section */}
+        <section id="features" className="wf-section">
+          <div className="wf-container">
+            <div className="wf-section__header wf-section__header--center">
+              <p className="wf-section__kicker">Core Capabilities</p>
+              <h2 className="wf-section__title">Designed for Controllable World Simulation</h2>
+              <p className="wf-section__desc">
+                A unified frontend workspace crafted to pair intuitive user controls with upcoming
+                generative world-model inference.
+              </p>
+            </div>
+
+            <div className="wf-features-grid">
+              {CORE_FEATURES.map((feature) => {
+                const Icon = feature.icon;
+                return (
+                  <article key={feature.title} className={`wf-card wf-feature-card wf-feature-card--${feature.pastel}`}>
+                    <div className="wf-feature-card__top">
+                      <div className={`wf-feature-card__icon wf-feature-card__icon--${feature.pastel}`} aria-hidden="true">
+                        <Icon size={21} />
+                      </div>
+                      <span className="wf-badge wf-badge--lavender" style={{ fontSize: '0.68rem' }}>
+                        {feature.tag}
+                      </span>
+                    </div>
+                    <h3 className="wf-feature-card__title">{feature.title}</h3>
+                    <p className="wf-feature-card__desc">{feature.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* How It Works Section */}
         <section id="how-it-works" className="wf-section wf-section--alt">
           <div className="wf-container">
-            <div className="wf-section__header">
+            <div className="wf-section__header wf-section__header--center">
               <p className="wf-section__kicker">Workflow Pipeline</p>
               <h2 className="wf-section__title">How WorldForge Works</h2>
               <p className="wf-section__desc">
-                From a single spatial snapshot to a controllable interactive rollout in three clear
-                stages.
+                Go from a static image to an interactive action-driven simulation workflow in three
+                simple steps.
               </p>
             </div>
 
@@ -188,7 +264,7 @@ export default function LandingPage() {
                       <div className="wf-step-card__icon" aria-hidden="true">
                         <Icon size={22} />
                       </div>
-                      <span className="wf-step-card__num">{step.number}</span>
+                      <span className="wf-step-card__num">Step {step.number}</span>
                     </div>
                     <h3 className="wf-step-card__title">{step.title}</h3>
                     <p className="wf-step-card__body">{step.description}</p>
@@ -199,15 +275,15 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Technology / About Section */}
+        {/* Technology / Architecture Section */}
         <section id="about" className="wf-section">
           <div className="wf-container">
             <div className="wf-section__header">
               <p className="wf-section__kicker">System Architecture</p>
-              <h2 className="wf-section__title">Project Technologies</h2>
+              <h2 className="wf-section__title">Technology Stack</h2>
               <p className="wf-section__desc">
-                The full WorldForge platform combines a reactive web workspace with deep generative
-                world-modeling components.
+                Combining a responsive React simulation interface with an action-conditioned
+                generative AI pipeline.
               </p>
             </div>
 
@@ -236,10 +312,39 @@ export default function LandingPage() {
             <div className="wf-tech-note">
               <Info size={18} style={{ color: '#2163A8', flexShrink: 0 }} aria-hidden="true" />
               <span>
-                <strong>Week 1 Scope Note:</strong> This release implements the complete interactive
-                frontend experience with local simulation controls. Backend inference (Action-Conditioned
-                DiT, Causal VAE, and WebRTC streaming) is scheduled for upcoming integration phases.
+                <strong>Simulation Scope Note:</strong> This frontend release provides the complete
+                interactive workspace, environment uploader, and action controls using local demo
+                state. Live AI frame generation (DiT, Causal VAE, and WebRTC) connects in upcoming
+                milestones.
               </span>
+            </div>
+          </div>
+        </section>
+
+        {/* Call To Action Section */}
+        <section className="wf-section wf-cta-wrap">
+          <div className="wf-container">
+            <div className="wf-cta-banner">
+              <div className="wf-cta-banner__content">
+                <span className="wf-badge wf-badge--pink">START EXPLORING</span>
+                <h2 className="wf-cta-banner__title">
+                  Ready to Initialize Your First Interactive World?
+                </h2>
+                <p className="wf-cta-banner__desc">
+                  Upload any environment image to set your starting state, or jump directly into the
+                  dashboard to test WASD + E controls and compare simulation states.
+                </p>
+                <div className="wf-cta-banner__actions">
+                  <Button variant="primary" size="lg" onClick={() => navigate('/upload')}>
+                    <ImagePlus size={18} aria-hidden="true" />
+                    Upload Environment
+                  </Button>
+                  <Button variant="secondary" size="lg" onClick={() => navigate('/dashboard')}>
+                    Open Simulator Demo
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
