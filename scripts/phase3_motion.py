@@ -7,9 +7,11 @@ from torch.nn import functional as F
 
 class MotionVAE(nn.Module):
     """Predict a backward sampling grid from the current RGB view and action."""
-    def __init__(self, focal=240., turn=2., forward=.28):
+    def __init__(self, focal=240., turn=2., forward=.28, scale=1):
         super().__init__()
-        y,x=torch.meshgrid(torch.arange(180)+.5,torch.arange(320)+.5,indexing='ij')
+        y,x=torch.meshgrid(torch.arange(180*scale)+.5,torch.arange(320*scale)+.5,indexing='ij')
+        x=x/scale
+        y=y/scale
         uv=torch.stack(((x-160)/160,(y-90)/90))
         grids=[]
         for angle in [-turn,turn,0]:
@@ -54,7 +56,7 @@ class MotionVAE(nn.Module):
     def context_features(self,x,a):
         thumb=F.avg_pool2d(x,4)
         xy=F.avg_pool2d(self.uv,4).expand(len(x),-1,-1,-1)
-        actions=F.one_hot(a,3).to(x.dtype)[:,:,None,None].expand(-1,-1,45,80)
+        actions=F.one_hot(a,3).to(x.dtype)[:,:,None,None].expand(-1,-1,*thumb.shape[-2:])
         return self.context(torch.cat((thumb,xy,actions),1))
 
     def forward(self,x,a,target=None):

@@ -1,0 +1,79 @@
+[
+  {
+    "frame": "gallery_00.png",
+    "action_from_previous": null,
+    "x": 0.42,
+    "y": -2.66,
+    "heading": 5.0
+  },
+  {
+    "frame": "gallery_01.png",
+    "action_from_previous": 2,
+    "x": 0.44440360796934425,
+    "y": -2.3810654845343113,
+    "heading": 5.0
+  },
+  {
+    "frame": "gallery_02.png",
+    "action_from_previous": 2,
+    "x": 0.4688072159386885,
+    "y": -2.1021309690686225,
+    "heading": 5.0
+  },
+  {
+    "frame": "gallery_03.png",
+    "action_from_previous": 0,
+    "x": 0.4688072159386885,
+    "y": -2.1021309690686225,
+    "heading": 3.0
+  },
+  {
+    "frame": "gallery_04.png",
+    "action_from_previous": 2,
+    "x": 0.4834612836867128,
+    "y": -1.8225146993373418,
+    "heading": 3.0
+  },
+  {
+    "frame": "gallery_05.png",
+    "action_from_previous": 2,
+    "x": 0.49811535143473706,
+    "y": -1.542898429606061,
+    "heading": 3.0
+  },
+  {
+    "frame": "gallery_06.png",
+    "action_from_previous": 1,
+    "x": 0.49811535143473706,
+    "y": -1.542898429606061,
+    "heading": 5.0
+  },
+  {
+    "frame": "gallery_07.png",
+    "action_from_previous": 2,
+    "x": 0.5225189594040813,
+    "y": -1.2639639141403722,
+    "heading": 5.0
+  },
+  {
+    "frame": "gallery_08.png",
+    "action_from_previous": 2,
+    "x": 0.5469225673734256,
+    "y": -0.9850293986746834,
+    "heading": 5.0
+  },
+  {
+    "frame": "gallery_09.png",
+    "action_from_previous": 0,
+    "x": 0.5469225673734256,
+    "y": -0.9850293986746834,
+    "heading": 3.0
+  },
+  {
+    "frame": "gallery_10.png",
+    "action_from_previous": 2,
+    "x": 0.5615766351214498,
+    "y": -0.7054131289434027,
+    "heading": 3.0
+  }
+]
