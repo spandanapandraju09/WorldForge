@@ -224,3 +224,83 @@ The 450 turns showed no improvement. Test routes overlap in scene content
 with training, and neighboring starts share frames. These results measure
 performance on familiar environments. Repeated warping blurs detail and
 stretches edges because the model cannot generate newly visible content.
+
+## Dataset and VAE handoff
+
+The six-route benchmark uses two Blender environments, a ticket hall and a
+reading room. Both were created after the models were frozen. Each has three
+scripted 11-frame routes with changes in position and heading. All 66 original
+RGB observations are 1920 × 1080 PNGs. Each route has ten labeled transitions.
+Action IDs are 0 for a 2° left turn, 1 for a 2° right turn and 2 for a 0.28 m
+forward step. Positions are in metres, with heading clockwise from +Y.
+The pinhole camera uses a 27 mm lens and a 36 mm horizontal sensor.
+
+Open [the offline comparison](artifacts/phase7/index.html) from a local checkout.
+Each clip begins at the same recorded image and shows Blender, the Phase 5
+640 × 360 model, and the fixed-depth geometry baseline side by side.
+The viewer uses presentation timing. It is not a measurement of inference speed.
+
+| Component | File |
+| --- | --- |
+| Native dataset with route poses | `artifacts/phase7/<environment>_<route>/` |
+| Transition index (filenames relative to each route) | `artifacts/phase7/transitions.csv` |
+| Frozen frame VAE | `artifacts/phase3/frame/frame_vae.pt` |
+| Phase 5 motion model for the viewer | `artifacts/phase5/motion_640.pt` |
+| Frame reconstruction and motion scores by route | `artifacts/phase7/metrics.json` |
+| Latent sequences, actions and split assignments | `artifacts/phase7/latents/` |
+
+### Use the encoded dataset
+
+Each NPZ stores one route in temporal order. `latents[t]` is the posterior
+mean of the frame encoder, stored as float16. `actions[t]` takes the camera
+from observation t to observation t+1. The split manifest distinguishes gallery
+training routes, the previously evaluated archive route and the six new test
+routes. The motion model consumes RGB and an integer action directly. The
+exported frame latents can be used separately by a downstream sequence model.
+
+```python
+import numpy as np
+
+with np.load("artifacts/phase7/latents/gallery_0.npz") as episode:
+    current = episode["latents"][:-1].astype(np.float32)
+    actions = episode["actions"]
+    following = episode["latents"][1:].astype(np.float32)
+    assert len(current) == len(actions) == len(following)
+```
+
+### Reproduce the benchmark
+
+Use Python 3.11 and the versions in `requirements/dataset-vae.txt`. The
+included captures and checkpoints suffice for evaluation. To regenerate
+captures, run Blender 5.3.1 in background mode with `scripts/phase7_capture.py`
+and pass each route number from 0 through 5 after `--`.
+
+```bash
+python -m pip install -r requirements/dataset-vae.txt
+python scripts/phase7_evaluate.py
+python scripts/export_blender_latents.py
+```
+
+All motion models receive the recorded actions at inference. After the
+first observation they use their own predicted images. Each route contributes
+10 one-step starts, six five-step starts and one ten-step start. Errors are
+measured at a common 640 × 360 resolution. MAE averages absolute RGB
+differences on a 0–1 scale. SSIM measures structural similarity. Adjacent
+starts overlap and the three routes in each room share assets.
+
+### Results on the ticket hall and reading room
+
+| Frozen predictor | 1-step MAE | 5-step MAE | 10-step MAE |
+| --- | ---: | ---: | ---: |
+| Phase 5 at 320 × 180 | 0.01154 | 0.03292 | 0.04728 |
+| Phase 5 at 640 × 360 | 0.01040 | 0.03501 | 0.05067 |
+| Phase 6, one-step training | 0.01021 | 0.03400 | 0.04874 |
+| Phase 6, five-step training | 0.01014 | 0.03373 | 0.04808 |
+| Fixed camera geometry | 0.01306 | 0.04148 | 0.05138 |
+| Repeat starting frame | 0.04168 | 0.07429 | 0.08241 |
+
+The five-step-trained model achieved the lowest one-step pixel error.
+The 320 × 180 model achieved the lowest five- and ten-step error. For
+single-frame reconstruction the frozen frame VAE achieved a mean MAE of
+0.00827 and SSIM of 0.9531 on the 66 held-out frames. These results describe
+scripted indoor routes with static objects and a calibrated camera.

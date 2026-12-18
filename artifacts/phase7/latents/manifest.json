@@ -1,0 +1,119 @@
+[
+  {
+    "split": "train",
+    "route": "gallery_0",
+    "source": "phase5/gallery_0",
+    "file": "gallery_0.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "train",
+    "route": "gallery_1",
+    "source": "phase5/gallery_1",
+    "file": "gallery_1.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "previously_evaluated",
+    "route": "phase4",
+    "source": "phase4",
+    "file": "phase4.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "test",
+    "route": "ticket_hall_0",
+    "source": "phase7/ticket_hall_0",
+    "file": "ticket_hall_0.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "test",
+    "route": "ticket_hall_1",
+    "source": "phase7/ticket_hall_1",
+    "file": "ticket_hall_1.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "test",
+    "route": "ticket_hall_2",
+    "source": "phase7/ticket_hall_2",
+    "file": "ticket_hall_2.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "test",
+    "route": "reading_room_0",
+    "source": "phase7/reading_room_0",
+    "file": "reading_room_0.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "test",
+    "route": "reading_room_1",
+    "source": "phase7/reading_room_1",
+    "file": "reading_room_1.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  },
+  {
+    "split": "test",
+    "route": "reading_room_2",
+    "source": "phase7/reading_room_2",
+    "file": "reading_room_2.npz",
+    "shape": [
+      11,
+      16,
+      46,
+      80
+    ],
+    "actions": 10
+  }
+]
