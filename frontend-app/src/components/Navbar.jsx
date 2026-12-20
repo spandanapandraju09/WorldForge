@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Orbit, Rocket, X } from 'lucide-react';
+import { ArrowRight, Menu, Orbit, X } from 'lucide-react';
 import Button from './Button';
 
 /**
- * Clean white sticky navigation bar with WorldForge logo, AI badge, and active lavender highlights.
+ * Clean white sticky navigation bar with WorldForge branding, section links,
+ * and a primary "Get Started" CTA button.
  */
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -42,6 +43,20 @@ export default function Navbar() {
           >
             Home
           </NavLink>
+          <button
+            type="button"
+            className={`wf-nav-link wf-nav-link--btn ${location.hash === '#features' ? 'is-active' : ''}`}
+            onClick={() => handleSectionLink('features')}
+          >
+            Features
+          </button>
+          <button
+            type="button"
+            className={`wf-nav-link wf-nav-link--btn ${location.hash === '#how-it-works' ? 'is-active' : ''}`}
+            onClick={() => handleSectionLink('how-it-works')}
+          >
+            How It Works
+          </button>
           <NavLink
             to="/dashboard"
             className={({ isActive }) => `wf-nav-link ${isActive ? 'is-active' : ''}`}
@@ -50,16 +65,7 @@ export default function Navbar() {
           </NavLink>
           <button
             type="button"
-            className={`wf-nav-link ${location.hash === '#how-it-works' ? 'is-active' : ''}`}
-            style={{ background: location.hash === '#how-it-works' ? undefined : 'transparent', border: 'none' }}
-            onClick={() => handleSectionLink('how-it-works')}
-          >
-            How It Works
-          </button>
-          <button
-            type="button"
-            className={`wf-nav-link ${location.hash === '#about' ? 'is-active' : ''}`}
-            style={{ background: location.hash === '#about' ? undefined : 'transparent', border: 'none' }}
+            className={`wf-nav-link wf-nav-link--btn ${location.hash === '#about' ? 'is-active' : ''}`}
             onClick={() => handleSectionLink('about')}
           >
             About
@@ -69,8 +75,8 @@ export default function Navbar() {
         <div className="wf-navbar__actions">
           <div className="wf-navbar__cta">
             <Button variant="primary" size="sm" onClick={() => navigate('/upload')}>
-              <Rocket size={15} aria-hidden="true" />
-              Launch Simulator
+              Get Started
+              <ArrowRight size={15} aria-hidden="true" />
             </Button>
           </div>
           <button
@@ -90,11 +96,25 @@ export default function Navbar() {
         <NavLink
           to="/"
           end
-          className={({ isActive }) => `wf-nav-link ${isActive ? 'is-active' : ''}`}
+          className={({ isActive }) => `wf-nav-link ${isActive && !location.hash ? 'is-active' : ''}`}
           onClick={() => setMobileOpen(false)}
         >
           Home
         </NavLink>
+        <button
+          type="button"
+          className="wf-nav-link wf-nav-link--btn wf-nav-link--mobile"
+          onClick={() => handleSectionLink('features')}
+        >
+          Features
+        </button>
+        <button
+          type="button"
+          className="wf-nav-link wf-nav-link--btn wf-nav-link--mobile"
+          onClick={() => handleSectionLink('how-it-works')}
+        >
+          How It Works
+        </button>
         <NavLink
           to="/dashboard"
           className={({ isActive }) => `wf-nav-link ${isActive ? 'is-active' : ''}`}
@@ -104,16 +124,7 @@ export default function Navbar() {
         </NavLink>
         <button
           type="button"
-          className="wf-nav-link"
-          style={{ textAlign: 'left', background: 'transparent', border: 'none' }}
-          onClick={() => handleSectionLink('how-it-works')}
-        >
-          How It Works
-        </button>
-        <button
-          type="button"
-          className="wf-nav-link"
-          style={{ textAlign: 'left', background: 'transparent', border: 'none' }}
+          className="wf-nav-link wf-nav-link--btn wf-nav-link--mobile"
           onClick={() => handleSectionLink('about')}
         >
           About
@@ -127,8 +138,8 @@ export default function Navbar() {
             navigate('/upload');
           }}
         >
-          <Rocket size={15} aria-hidden="true" />
-          Launch Simulator
+          Get Started
+          <ArrowRight size={15} aria-hidden="true" />
         </Button>
       </div>
     </header>

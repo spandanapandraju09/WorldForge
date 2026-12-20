@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Landing Page Styles — Bright Pastel AI Research Aesthetic
+   Landing Page Styles — Bright Pastel AI Startup Aesthetic
    ========================================================================== */
 
 .wf-landing {
@@ -81,10 +81,10 @@
 }
 
 .wf-hero__subtitle {
-  font-size: 1.08rem;
-  line-height: 1.65;
+  font-size: 1.06rem;
+  line-height: 1.68;
   color: var(--text-secondary);
-  max-width: 540px;
+  max-width: 550px;
   margin-bottom: 2rem;
 }
 
@@ -142,7 +142,7 @@
   position: relative;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   padding: 1.05rem;
@@ -223,7 +223,7 @@
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--border-subtle);
   backdrop-filter: blur(8px);
   padding: 0.3rem 0.65rem;
@@ -243,11 +243,16 @@
   font-weight: 700;
   padding: 0.28rem 0.54rem;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   box-shadow: 0 2px 0 #e2daf0;
   transition: all var(--transition-fast);
+}
+
+.wf-showcase__key:hover {
+  border-color: var(--border-lavender);
+  color: var(--text-primary);
 }
 
 .wf-showcase__key.is-lit {
@@ -258,9 +263,67 @@
   transform: translateY(-1px);
 }
 
+.wf-showcase__timeline {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.wf-showcase__timeline-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.wf-showcase__timeline-track {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wf-showcase__timeline-node {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 0.24rem 0.58rem;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.wf-showcase__timeline-node.is-done {
+  background: var(--pastel-mint-soft);
+  border-color: var(--border-mint);
+  color: #147a54;
+}
+
+.wf-showcase__timeline-node.is-active {
+  background: var(--pastel-lavender-soft);
+  border-color: var(--border-lavender);
+  color: #5535be;
+}
+
+.wf-showcase__timeline-line {
+  width: 18px;
+  height: 2px;
+  background: var(--border-lavender);
+  border-radius: 2px;
+}
+
 /* Sections */
 .wf-section {
-  padding: 4.5rem 0;
+  padding: 4.75rem 0;
 }
 
 .wf-section--alt {
@@ -272,6 +335,12 @@
 .wf-section__header {
   max-width: 650px;
   margin-bottom: 2.75rem;
+}
+
+.wf-section__header--center {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .wf-section__kicker {
@@ -286,7 +355,7 @@
 
 .wf-section__title {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-size: clamp(1.85rem, 3vw, 2.4rem);
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--text-primary);
@@ -298,6 +367,99 @@
   font-size: 1rem;
 }
 
+/* Features Grid (4 Cards) */
+.wf-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+.wf-feature-card {
+  padding: 1.85rem;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition:
+    transform var(--transition-smooth),
+    box-shadow var(--transition-smooth),
+    border-color var(--transition-smooth);
+}
+
+.wf-feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.wf-feature-card--lavender:hover {
+  border-color: var(--border-lavender);
+}
+
+.wf-feature-card--pink:hover {
+  border-color: var(--border-pink);
+}
+
+.wf-feature-card--blue:hover {
+  border-color: var(--border-blue);
+}
+
+.wf-feature-card--mint:hover {
+  border-color: var(--border-mint);
+}
+
+.wf-feature-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wf-feature-card__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+}
+
+.wf-feature-card__icon--lavender {
+  background: var(--pastel-lavender-soft);
+  border: 1px solid var(--border-lavender);
+  color: #5b3cc4;
+}
+
+.wf-feature-card__icon--pink {
+  background: var(--pastel-pink-soft);
+  border: 1px solid var(--border-pink);
+  color: #a63464;
+}
+
+.wf-feature-card__icon--blue {
+  background: var(--pastel-blue-soft);
+  border: 1px solid var(--border-blue);
+  color: #2163a8;
+}
+
+.wf-feature-card__icon--mint {
+  background: var(--pastel-mint-soft);
+  border: 1px solid var(--border-mint);
+  color: #147a54;
+}
+
+.wf-feature-card__title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wf-feature-card__desc {
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
 /* How It Works 3 Pastel Cards (Pink, Lavender, Blue) */
 .wf-steps-grid {
   display: grid;
@@ -307,11 +469,11 @@
 
 .wf-step-card {
   position: relative;
-  padding: 1.9rem;
+  padding: 1.95rem;
   border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.05rem;
   box-shadow: var(--shadow-soft);
   transition:
     transform var(--transition-smooth),
@@ -345,9 +507,9 @@
 }
 
 .wf-step-card__icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
   background: #ffffff;
@@ -358,17 +520,17 @@
 
 .wf-step-card__num {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.72);
-  padding: 0.25rem 0.65rem;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 0.28rem 0.72rem;
   border-radius: var(--radius-pill);
 }
 
 .wf-step-card__title {
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.22rem;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -377,7 +539,7 @@
   font-size: 0.94rem;
   color: var(--text-primary);
   opacity: 0.85;
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 /* Technology Section */
@@ -465,6 +627,59 @@
   color: var(--text-primary);
 }
 
+/* Call-To-Action Banner */
+.wf-cta-wrap {
+  padding-top: 1rem;
+  padding-bottom: 5rem;
+}
+
+.wf-cta-banner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-lavender);
+  padding: 3.4rem 2.25rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(255, 220, 232, 0.72), transparent 48%),
+    radial-gradient(circle at 88% 80%, rgba(220, 238, 255, 0.78), transparent 52%),
+    linear-gradient(135deg, #fffbfe 0%, #f4eeff 100%);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.wf-cta-banner__content {
+  position: relative;
+  max-width: 660px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.05rem;
+}
+
+.wf-cta-banner__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.1vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.wf-cta-banner__desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 560px;
+}
+
+.wf-cta-banner__actions {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
 /* Responsive */
 @media (max-width: 1080px) {
   .wf-tech-grid {
@@ -482,6 +697,7 @@
     gap: 2.25rem;
   }
 
+  .wf-features-grid,
   .wf-steps-grid {
     grid-template-columns: 1fr;
   }
@@ -490,5 +706,9 @@
 @media (max-width: 640px) {
   .wf-tech-grid {
     grid-template-columns: 1fr;
+  }
+
+  .wf-cta-banner {
+    padding: 2.5rem 1.35rem;
   }
 }
