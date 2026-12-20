@@ -8,9 +8,10 @@ from pydantic import BaseModel
 from aiortc import (
     RTCConfiguration,
     RTCPeerConnection,
-    RTCSessionDescription,
-    VideoStreamTrack
+    RTCSessionDescription
 )
+
+from app.video_track import SimulationVideoTrack
 
 router = APIRouter(prefix="/webrtc", tags=["WebRTC"])
 
@@ -64,7 +65,7 @@ async def receive_offer(offer: Offer):
             )
         )
 
-        pc.addTrack(VideoStreamTrack())
+        pc.addTrack(SimulationVideoTrack())
 
         answer = await pc.createAnswer()
         await pc.setLocalDescription(answer)
