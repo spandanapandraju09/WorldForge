@@ -6,7 +6,7 @@ import {
   Cpu,
   Film,
   Gamepad2,
-  Globe,
+  Gauge,
   ImagePlus,
   Menu,
   RefreshCw,
@@ -26,13 +26,14 @@ import { CONTROL_ACTIONS, useKeyboardControls } from '../hooks/useKeyboardContro
 import { formatFileSize, formatSimTime } from '../utils/storage';
 
 /**
- * WorldForge Simulation Dashboard — Bright pastel AI control center with live preview,
- * pastel telemetry metric cards, tactile keyboard controls, timeline log, and workspace tabs.
+ * WorldForge Simulation Dashboard — Bright pastel AI simulation workspace with spacious preview,
+ * four telemetry cards, tactile keyboard/mouse controls, timeline log, and workspace tabs.
  */
 export default function DashboardPage() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
 
   const {
     uploadedEnv,
@@ -44,6 +45,7 @@ export default function DashboardPage() {
     updateSettings,
     status,
     frameCount,
+    actionCount,
     simTimeSeconds,
     activeAction,
     lastAction,
@@ -70,7 +72,12 @@ export default function DashboardPage() {
         ? 'wf-badge wf-badge--paused'
         : 'wf-badge wf-badge--lavender';
 
-  const environmentStateLabel = hasUploadedEnv ? 'Initialized' : 'Sample Demo';
+  const statusIndicator =
+    status === 'Running' ? 'running' : status === 'Paused' ? 'paused' : 'ready';
+
+  const tickRateMs = settings.tickRateMs || 400;
+  const simulationFps = status === 'Running' ? (1000 / tickRateMs).toFixed(1) : '0.0';
+  const targetFps = (1000 / tickRateMs).toFixed(1);
 
   const renderMainContent = () => {
     if (activeSection === 'environment') {
@@ -227,12 +234,12 @@ export default function DashboardPage() {
             <select
               id="wf-tick-rate"
               className="wf-input"
-              value={settings.tickRateMs}
+              value={tickRateMs}
               onChange={(e) => updateSettings({ tickRateMs: Number(e.target.value) })}
             >
-              <option value={200}>Fast (200 ms)</option>
-              <option value={400}>Balanced (400 ms)</option>
-              <option value={800}>Slow (800 ms)</option>
+              <option value={200}>Fast (200 ms • 5.0 FPS)</option>
+              <option value={400}>Balanced (400 ms • 2.5 FPS)</option>
+              <option value={800}>Slow (800 ms • 1.3 FPS)</option>
             </select>
           </div>
 
@@ -266,37 +273,42 @@ export default function DashboardPage() {
         {!isSimulationFocus && (
           <section className="wf-metrics-grid" aria-label="Simulation telemetry metrics">
             <MetricCard
-              label="Current Frame"
+              label="Total Frames"
               value={`#${String(frameCount).padStart(4, '0')}`}
-              subtitle={`Tick rate: ${settings.tickRateMs} ms (Demo)`}
+              subtitle={`Elapsed time: ${formatSimTime(simTimeSeconds)}`}
               icon={Film}
               pastel="lavender"
             />
             <MetricCard
-              label="Active Action"
-              value={activeAction}
-              subtitle={`Recent: ${lastAction}`}
+              label="Actions Performed"
+              value={actionCount}
+              subtitle={`Active: ${activeAction} • Last: ${lastAction}`}
               icon={Gamepad2}
               pastel="pink"
             />
             <MetricCard
-              label="Simulation Status"
-              value={status}
-              subtitle={`Elapsed time: ${formatSimTime(simTimeSeconds)}`}
-              icon={Activity}
-              pastel="mint"
+              label="Simulation FPS"
+              value={`${simulationFps} FPS`}
+              subtitle={
+                status === 'Running'
+                  ? `Demo ticker (${tickRateMs} ms)`
+                  : `Configured rate: ${targetFps} FPS`
+              }
+              icon={Gauge}
+              pastel="blue"
             />
             <MetricCard
-              label="Environment State"
-              value={environmentStateLabel}
-              subtitle={currentEnvironment.fileName}
-              icon={Globe}
-              pastel="blue"
+              label="Simulation Status"
+              value={status}
+              subtitle={`${hasUploadedEnv ? 'Custom' : 'Sample'}: ${currentEnvironment.fileName}`}
+              icon={Activity}
+              pastel="mint"
+              statusIndicator={statusIndicator}
             />
           </section>
         )}
 
-        <div className="wf-workspace-grid">
+        <div className={`wf-workspace-grid ${isPreviewExpanded ? 'is-expanded' : ''}`}>
           <div className="wf-workspace-col">
             <EnvironmentPreview
               environment={currentEnvironment}
@@ -308,11 +320,15 @@ export default function DashboardPage() {
               actionOffset={actionOffset}
               showHudOverlay={settings.showHudOverlay}
               enableMotionPreview={settings.enableMotionPreview}
+              isExpanded={isPreviewExpanded}
+              onToggleExpand={() => setIsPreviewExpanded((prev) => !prev)}
             >
               <SimulationControls
                 status={status}
                 frameCount={frameCount}
                 simTimeSeconds={simTimeSeconds}
+                tickRateMs={tickRateMs}
+                onChangeTickRate={(ms) => updateSettings({ tickRateMs: ms })}
                 onPlay={startSimulation}
                 onPause={pauseSimulation}
                 onReset={resetSimulation}
@@ -322,7 +338,7 @@ export default function DashboardPage() {
             {isSimulationFocus && <ActivityLog entries={activityLog} />}
           </div>
 
-          <div className="wf-workspace-col">
+          <div className={`wf-workspace-col ${isPreviewExpanded ? 'wf-workspace-col--row' : ''}`}>
             <KeyboardControls
               pressedKey={pressedKey}
               activeAction={activeAction}

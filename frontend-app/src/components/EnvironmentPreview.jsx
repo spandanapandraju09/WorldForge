@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { MonitorPlay, Upload } from 'lucide-react';
+import { Maximize2, Minimize2, MonitorPlay, PauseCircle, Upload } from 'lucide-react';
 import { formatSimTime } from '../utils/storage';
 
 /**
- * Live World Preview white card with pastel blue frame, HTML5 Canvas spatial HUD,
- * and clear frontend simulation demo labels.
+ * Live World Preview white card with pastel blue frame, running/paused visual feedback,
+ * HTML5 Canvas spatial HUD, and clear frontend simulation demo labels.
  */
 export default function EnvironmentPreview({
   environment,
@@ -17,6 +17,8 @@ export default function EnvironmentPreview({
   actionOffset,
   showHudOverlay = true,
   enableMotionPreview = true,
+  isExpanded = false,
+  onToggleExpand,
   children,
 }) {
   const canvasRef = useRef(null);
@@ -34,7 +36,8 @@ export default function EnvironmentPreview({
     if (!showHudOverlay) return;
 
     // Soft pastel corner framing guides
-    ctx.strokeStyle = 'rgba(124, 93, 250, 0.52)';
+    ctx.strokeStyle =
+      status === 'Running' ? 'rgba(22, 156, 107, 0.55)' : 'rgba(124, 93, 250, 0.52)';
     ctx.lineWidth = 2;
     const pad = 22;
     const arm = 18;
@@ -56,7 +59,7 @@ export default function EnvironmentPreview({
     // Center spatial reticle
     const centerX = width / 2 + (enableMotionPreview ? actionOffset.x * 0.6 : 0);
     const centerY = height / 2;
-    ctx.strokeStyle = status === 'Running' ? 'rgba(124, 93, 250, 0.6)' : 'rgba(119, 115, 140, 0.48)';
+    ctx.strokeStyle = status === 'Running' ? 'rgba(124, 93, 250, 0.62)' : 'rgba(119, 115, 140, 0.45)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(centerX, centerY, 20, 0, Math.PI * 2);
@@ -105,6 +108,9 @@ export default function EnvironmentPreview({
         ? 'wf-badge wf-badge--paused'
         : 'wf-badge wf-badge--lavender';
 
+  const stateClass =
+    status === 'Running' ? 'is-running' : status === 'Paused' ? 'is-paused' : 'is-ready';
+
   const transformStyle = enableMotionPreview
     ? {
         transform: `translate3d(${actionOffset.x}px, ${actionOffset.y}px, 0) scale(${actionOffset.zoom})`,
@@ -112,19 +118,33 @@ export default function EnvironmentPreview({
     : undefined;
 
   return (
-    <section className="wf-card wf-preview-panel" aria-label="Live World Preview">
+    <section
+      className={`wf-card wf-preview-panel ${stateClass}`}
+      aria-label="Live World Preview"
+    >
       <div className="wf-panel-head">
         <div className="wf-panel-title-wrap">
           <MonitorPlay size={19} style={{ color: 'var(--accent-purple)' }} aria-hidden="true" />
           <h2 className="wf-panel-title">Live World Preview</h2>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.6rem' }}>
+        <div className="wf-preview-panel__badges">
           <span className="wf-badge wf-badge--blue">Frontend Simulation Demo</span>
           <span className={badgeClass}>
             <span className={`wf-dot ${status === 'Running' ? 'wf-dot--pulse' : ''}`} />
             {status}
           </span>
+          {onToggleExpand && (
+            <button
+              type="button"
+              className="wf-icon-toggle"
+              onClick={onToggleExpand}
+              aria-label={isExpanded ? 'Restore split layout' : 'Expand preview workspace'}
+              title={isExpanded ? 'Split view' : 'Wide preview'}
+            >
+              {isExpanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            </button>
+          )}
         </div>
       </div>
 
@@ -141,8 +161,8 @@ export default function EnvironmentPreview({
         </div>
       )}
 
-      <div className="wf-viewport-backdrop">
-        <div className="wf-viewport">
+      <div className={`wf-viewport-backdrop ${stateClass}`}>
+        <div className={`wf-viewport ${isExpanded ? 'is-expanded' : ''}`}>
           <div className="wf-viewport__media" style={transformStyle}>
             <img
               src={environment.dataUrl}
@@ -160,6 +180,13 @@ export default function EnvironmentPreview({
           />
 
           {actionOffset.pulse && <div className="wf-viewport__pulse" aria-hidden="true" />}
+
+          {status === 'Paused' && (
+            <div className="wf-viewport__paused-banner" aria-live="polite">
+              <PauseCircle size={16} aria-hidden="true" />
+              <span>Simulation Paused • Press Play or Space to resume</span>
+            </div>
+          )}
 
           <div className="wf-viewport__overlay-top">
             <span className="wf-hud-chip wf-hud-chip--demo">

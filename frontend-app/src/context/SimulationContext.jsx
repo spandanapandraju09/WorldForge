@@ -36,6 +36,7 @@ export function SimulationProvider({ children }) {
 
   const [status, setStatus] = useState('Ready'); // 'Ready' | 'Running' | 'Paused'
   const [frameCount, setFrameCount] = useState(0);
+  const [actionCount, setActionCount] = useState(0);
   const [simTimeSeconds, setSimTimeSeconds] = useState(0);
   const [activeAction, setActiveAction] = useState('Idle');
   const [lastAction, setLastAction] = useState('None');
@@ -66,6 +67,7 @@ export function SimulationProvider({ children }) {
       const saved = saveEnvironment(envData);
       setStorageWarning(Boolean(envData && !saved));
       setFrameCount(0);
+      setActionCount(0);
       setSimTimeSeconds(0);
       setStatus('Ready');
       setActiveAction('Idle');
@@ -134,6 +136,7 @@ export function SimulationProvider({ children }) {
   const resetSimulation = useCallback(() => {
     setStatus('Ready');
     setFrameCount(0);
+    setActionCount(0);
     setSimTimeSeconds(0);
     setActiveAction('Idle');
     setLastAction('None');
@@ -154,6 +157,7 @@ export function SimulationProvider({ children }) {
         return;
       }
 
+      setActionCount((prev) => prev + 1);
       setActiveAction(actionObj.label);
       setLastAction(actionObj.label);
       appendLog(`Action detected: ${actionObj.label}.`, 'action');
@@ -208,6 +212,7 @@ export function SimulationProvider({ children }) {
     updateSettings,
     status,
     frameCount,
+    actionCount,
     simTimeSeconds,
     activeAction,
     lastAction,

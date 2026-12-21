@@ -1,7 +1,14 @@
 import { Terminal } from 'lucide-react';
 
+const TYPE_LABELS = {
+  action: 'ACTION',
+  status: 'STATUS',
+  system: 'SYSTEM',
+  info: 'INFO',
+};
+
 /**
- * Timeline-style activity log with pastel status indicator dots.
+ * Timeline-style activity log with timestamps, action type badges, and pastel status dots.
  */
 export default function ActivityLog({ entries }) {
   return (
@@ -15,16 +22,24 @@ export default function ActivityLog({ entries }) {
       </div>
 
       <ul className="wf-log-list" aria-live="polite">
-        {entries.map((entry) => (
-          <li key={entry.id} className="wf-log-item">
-            <span
-              className={`wf-log-item__dot wf-log-item__dot--${entry.type || 'info'}`}
-              aria-hidden="true"
-            />
-            <span className="wf-log-item__time">{entry.timestamp}</span>
-            <span className="wf-log-item__msg">{entry.message}</span>
-          </li>
-        ))}
+        {entries.map((entry) => {
+          const entryType = entry.type || 'info';
+          const typeLabel = TYPE_LABELS[entryType] || 'INFO';
+
+          return (
+            <li key={entry.id} className="wf-log-item">
+              <span
+                className={`wf-log-item__dot wf-log-item__dot--${entryType}`}
+                aria-hidden="true"
+              />
+              <span className="wf-log-item__time">{entry.timestamp}</span>
+              <span className={`wf-log-item__tag wf-log-item__tag--${entryType}`}>
+                {typeLabel}
+              </span>
+              <span className="wf-log-item__msg">{entry.message}</span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
