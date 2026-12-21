@@ -34,11 +34,14 @@
 
     <p id="status">Not connected</p>
 
+    <p>Use W, A, S, D or arrow keys to move the square.</p>
+
     <button id="start">Start Streaming</button>
     <button id="stop" disabled>Stop Streaming</button>
 
     <script>
         let pc = null;
+        let actionChannel = null;
 
         const video = document.getElementById("video");
         const status = document.getElementById("status");
@@ -50,6 +53,8 @@
                 pc.close();
                 pc = null;
             }
+
+            actionChannel = null;
 
             video.srcObject = null;
 
@@ -75,6 +80,16 @@
                 pc.addTransceiver("video", {
                     direction: "recvonly"
                 });
+
+                actionChannel = pc.createDataChannel("actions");
+
+                actionChannel.onopen = () => {
+                    console.log("Action DataChannel ready");
+                };
+
+                actionChannel.onclose = () => {
+                    console.log("Action DataChannel closed");
+                };
 
                 pc.ontrack = (event) => {
                     video.srcObject = new MediaStream([
@@ -139,6 +154,36 @@
             await stopStreaming();
             status.textContent = "Stopped";
         };
+
+        document.addEventListener("keydown", (event) => {
+
+        const actions = {
+            w: "UP",
+            s: "DOWN",
+            a: "LEFT",
+            d: "RIGHT",
+            arrowup: "UP",
+            arrowdown: "DOWN",
+            arrowleft: "LEFT",
+            arrowright: "RIGHT"
+        };
+
+        const key = event.key.toLowerCase();
+
+        if (!Object.hasOwn(actions, key)) {
+            return;
+        }
+
+        if (actionChannel &&
+            actionChannel.readyState === "open") {
+
+            event.preventDefault();
+
+            actionChannel.send(actions[key]);
+
+            console.log("Action sent:", actions[key]);
+        }
+    });
     </script>
 </body>
 </html>

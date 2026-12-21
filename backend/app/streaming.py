@@ -50,6 +50,26 @@ async def receive_offer(offer: Offer):
     )
     peer = pc
 
+    track = SimulationVideoTrack()
+
+    @pc.on("datachannel")
+    def on_datachannel(channel):
+
+        if channel.label != "actions":
+            return
+
+        print("Action DataChannel connected")
+
+        @channel.on("message")
+        def on_message(message):
+
+            if isinstance(message, str) and message in (
+                "UP", "DOWN", "LEFT", "RIGHT"
+            ):
+                track.apply_action(message)
+
+                print("Received action:", message)
+
     @pc.on("connectionstatechange")
     async def on_connection_state():
         print("WebRTC connection:", pc.connectionState)
@@ -65,7 +85,7 @@ async def receive_offer(offer: Offer):
             )
         )
 
-        pc.addTrack(SimulationVideoTrack())
+        pc.addTrack(track)
 
         answer = await pc.createAnswer()
         await pc.setLocalDescription(answer)
