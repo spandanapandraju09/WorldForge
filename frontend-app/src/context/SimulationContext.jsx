@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import defaultWorldSvg from '../assets/default-world.svg';
+import { CONTROL_ACTIONS } from '../hooks/useKeyboardControls';
 import { SimulationContext } from '../hooks/useSimulation';
 import {
   DEFAULT_SETTINGS,
@@ -38,11 +39,14 @@ export function SimulationProvider({ children }) {
   const [frameCount, setFrameCount] = useState(0);
   const [actionCount, setActionCount] = useState(0);
   const [simTimeSeconds, setSimTimeSeconds] = useState(0);
-  const [activeAction, setActiveAction] = useState('Idle');
   const [lastAction, setLastAction] = useState('None');
-  const [pressedKey, setPressedKey] = useState(null);
+  const [pressedKeys, setPressedKeys] = useState([]);
   const [actionOffset, setActionOffset] = useState({ x: 0, y: 0, zoom: 1, pulse: false });
   const [storageWarning, setStorageWarning] = useState(false);
+
+  const pressedKey = pressedKeys[pressedKeys.length - 1] || null;
+  const activeAction =
+    (pressedKey && CONTROL_ACTIONS.find((a) => a.key === pressedKey)?.label) || 'Idle';
 
   const [activityLog, setActivityLog] = useState(() => [
     createLogEntry(
@@ -70,8 +74,8 @@ export function SimulationProvider({ children }) {
       setActionCount(0);
       setSimTimeSeconds(0);
       setStatus('Ready');
-      setActiveAction('Idle');
       setLastAction('None');
+      setPressedKeys([]);
       setActionOffset({ x: 0, y: 0, zoom: 1, pulse: false });
       appendLog(
         envData ? `Environment initialized: ${envData.fileName}.` : 'Restored default sample environment.',
@@ -138,9 +142,8 @@ export function SimulationProvider({ children }) {
     setFrameCount(0);
     setActionCount(0);
     setSimTimeSeconds(0);
-    setActiveAction('Idle');
     setLastAction('None');
-    setPressedKey(null);
+    setPressedKeys([]);
     setActionOffset({ x: 0, y: 0, zoom: 1, pulse: false });
     appendLog('Simulation reset to initial state.', 'system');
   }, [appendLog]);
@@ -148,17 +151,15 @@ export function SimulationProvider({ children }) {
   const triggerActionStart = useCallback(
     (actionObj) => {
       if (!actionObj) return;
-      setPressedKey(actionObj.key);
+      setPressedKeys((prev) => (prev.includes(actionObj.key) ? prev : [...prev, actionObj.key]));
 
       if (actionObj.key === 'Space') {
-        setActiveAction('Pause / Resume');
         setLastAction('Pause / Resume');
         toggleSimulation();
         return;
       }
 
       setActionCount((prev) => prev + 1);
-      setActiveAction(actionObj.label);
       setLastAction(actionObj.label);
       appendLog(`Action detected: ${actionObj.label}.`, 'action');
 
@@ -191,8 +192,7 @@ export function SimulationProvider({ children }) {
   );
 
   const triggerActionEnd = useCallback((actionObj) => {
-    setPressedKey((curr) => (curr === actionObj?.key ? null : curr));
-    setActiveAction('Idle');
+    setPressedKeys((prev) => (actionObj?.key ? prev.filter((k) => k !== actionObj.key) : []));
   }, []);
 
   useEffect(() => {
@@ -217,6 +217,7 @@ export function SimulationProvider({ children }) {
     activeAction,
     lastAction,
     pressedKey,
+    pressedKeys,
     actionOffset,
     activityLog,
     appendLog,

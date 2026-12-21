@@ -50,6 +50,7 @@ export default function DashboardPage() {
     activeAction,
     lastAction,
     pressedKey,
+    pressedKeys,
     actionOffset,
     activityLog,
     startSimulation,
@@ -129,8 +130,10 @@ export default function DashboardPage() {
         <div className="wf-workspace-grid wf-page-enter">
           <KeyboardControls
             pressedKey={pressedKey}
+            pressedKeys={pressedKeys}
             activeAction={activeAction}
             lastAction={lastAction}
+            simulationStatus={status}
             onActionStart={triggerActionStart}
             onActionEnd={triggerActionEnd}
           />
@@ -341,8 +344,10 @@ export default function DashboardPage() {
           <div className={`wf-workspace-col ${isPreviewExpanded ? 'wf-workspace-col--row' : ''}`}>
             <KeyboardControls
               pressedKey={pressedKey}
+              pressedKeys={pressedKeys}
               activeAction={activeAction}
               lastAction={lastAction}
+              simulationStatus={status}
               onActionStart={triggerActionStart}
               onActionEnd={triggerActionEnd}
             />
