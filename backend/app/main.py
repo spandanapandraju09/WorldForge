@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.agent import router as agent_router
 from app.streaming import router, close_peer
 
 
@@ -18,6 +19,7 @@ app = FastAPI(
 )
 
 app.include_router(router)
+app.include_router(agent_router)
 
 
 @app.get("/")
