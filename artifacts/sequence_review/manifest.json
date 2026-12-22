@@ -1,0 +1,159 @@
+{
+  "episodes": [
+    {
+      "episode_id": "episode_0000",
+      "seed": 5200,
+      "split": "train",
+      "environment": "MiniWorld-Hallway-v0",
+      "steps_recorded": 5,
+      "unchanged_native": 0,
+      "frames_directory": "train/episode_0000",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 0
+    },
+    {
+      "episode_id": "episode_0001",
+      "seed": 5201,
+      "split": "train",
+      "environment": "MiniWorld-FourRooms-v0",
+      "steps_recorded": 6,
+      "unchanged_native": 1,
+      "frames_directory": "train/episode_0001",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 10
+    },
+    {
+      "episode_id": "episode_0002",
+      "seed": 5202,
+      "split": "train",
+      "environment": "MiniWorld-RoomObjects-v0",
+      "steps_recorded": 8,
+      "unchanged_native": 0,
+      "frames_directory": "train/episode_0002",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 8
+    },
+    {
+      "episode_id": "episode_0003",
+      "seed": 5203,
+      "split": "validation",
+      "environment": "MiniWorld-Hallway-v0",
+      "steps_recorded": 4,
+      "unchanged_native": 0,
+      "frames_directory": "validation/episode_0003",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 0
+    },
+    {
+      "episode_id": "episode_0004",
+      "seed": 5204,
+      "split": "validation",
+      "environment": "MiniWorld-FourRooms-v0",
+      "steps_recorded": 6,
+      "unchanged_native": 0,
+      "frames_directory": "validation/episode_0004",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 10
+    },
+    {
+      "episode_id": "episode_0005",
+      "seed": 5205,
+      "split": "validation",
+      "environment": "MiniWorld-RoomObjects-v0",
+      "steps_recorded": 11,
+      "unchanged_native": 0,
+      "frames_directory": "validation/episode_0005",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 0
+    },
+    {
+      "episode_id": "episode_0006",
+      "seed": 5206,
+      "split": "test",
+      "environment": "MiniWorld-Hallway-v0",
+      "steps_recorded": 4,
+      "unchanged_native": 0,
+      "frames_directory": "test/episode_0006",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 9
+    },
+    {
+      "episode_id": "episode_0007",
+      "seed": 5207,
+      "split": "test",
+      "environment": "MiniWorld-FourRooms-v0",
+      "steps_recorded": 2,
+      "unchanged_native": 0,
+      "frames_directory": "test/episode_0007",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 12
+    },
+    {
+      "episode_id": "episode_0008",
+      "seed": 5208,
+      "split": "test",
+      "environment": "MiniWorld-RoomObjects-v0",
+      "steps_recorded": 6,
+      "unchanged_native": 1,
+      "frames_directory": "test/episode_0008",
+      "frame_shape": [
+        60,
+        80,
+        3
+      ],
+      "first_step": 6
+    }
+  ],
+  "actions": {
+    "0": "turn_left",
+    "1": "turn_right",
+    "2": "move_forward"
+  },
+  "transitions_file": "transitions.csv",
+  "transitions_recorded": 52,
+  "native_root": "native",
+  "native_shape": [
+    1440,
+    1920,
+    3
+  ],
+  "domain_rand": false,
+  "observation": {
+    "format": "PNG",
+    "color": "RGB",
+    "dtype": "uint8"
+  },
+  "source_transitions": 144
+}
