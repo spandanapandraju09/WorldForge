@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WorldForge WebRTC Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        video {
+            width: 640px;
+            max-width: 100%;
+            background: black;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 24px;
+            margin: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>WorldForge Streaming Sandbox</h1>
+
+    <video id="video" autoplay playsinline muted></video>
+
+    <p id="status">Not connected</p>
+
+    <p>Use W, A, S, D or arrow keys to move the square.</p>
+
+    <button id="start">Start Streaming</button>
+    <button id="stop" disabled>Stop Streaming</button>
+
+    <script>
+        let pc = null;
+        let actionChannel = null;
+
+        const video = document.getElementById("video");
+        const status = document.getElementById("status");
+        const start = document.getElementById("start");
+        const stop = document.getElementById("stop");
+
+        async function stopStreaming() {
+            if (pc) {
+                pc.close();
+                pc = null;
+            }
+
+            actionChannel = null;
+
+            video.srcObject = null;
+
+            try {
+                await fetch("/webrtc/stop", {
+                    method: "POST"
+                });
+            } finally {
+                start.disabled = false;
+                stop.disabled = true;
+            }
+        }
+
+        start.onclick = async () => {
+            start.disabled = true;
+            status.textContent = "Connecting...";
+
+            try {
+                pc = new RTCPeerConnection({
+                    iceServers: []
+                });
+
+                pc.addTransceiver("video", {
+                    direction: "recvonly"
+                });
+
+                actionChannel = pc.createDataChannel("actions");
+
+                actionChannel.onopen = () => {
+                    console.log("Action DataChannel ready");
+                };
+
+                actionChannel.onclose = () => {
+                    console.log("Action DataChannel closed");
+                };
+
+                pc.ontrack = (event) => {
+                    video.srcObject = new MediaStream([
+                        event.track
+                    ]);
+                };
+
+                pc.onconnectionstatechange = () => {
+                    if (pc) {
+                        status.textContent =
+                            pc.connectionState;
+                    }
+                };
+
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+
+                // Wait for ICE candidate gathering.
+                for (let i = 0; i < 100; i++) {
+                    if (pc.iceGatheringState === "complete") {
+                        break;
+                    }
+
+                    await new Promise(
+                        resolve => setTimeout(resolve, 100)
+                    );
+                }
+
+                if (pc.iceGatheringState !== "complete") {
+                    throw new Error("ICE gathering timed out");
+                }
+
+                const response = await fetch("/webrtc/offer", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(pc.localDescription)
+                });
+
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+
+                const answer = await response.json();
+
+                await pc.setRemoteDescription(answer);
+
+                stop.disabled = false;
+
+            } catch (error) {
+                try {
+                    await stopStreaming();
+                } finally {
+                    status.textContent =
+                        "Error: " + error.message;
+                }
+            }
+        };
+
+        stop.onclick = async () => {
+            await stopStreaming();
+            status.textContent = "Stopped";
+        };
+
+        document.addEventListener("keydown", (event) => {
+
+        const actions = {
+            w: "UP",
+            s: "DOWN",
+            a: "LEFT",
+            d: "RIGHT",
+            arrowup: "UP",
+            arrowdown: "DOWN",
+            arrowleft: "LEFT",
+            arrowright: "RIGHT"
+        };
+
+        const key = event.key.toLowerCase();
+
+        if (!Object.hasOwn(actions, key)) {
+            return;
+        }
+
+        if (actionChannel &&
+            actionChannel.readyState === "open") {
+
+            event.preventDefault();
+
+            actionChannel.send(actions[key]);
+
+            console.log("Action sent:", actions[key]);
+        }
+    });
+    </script>
+</body>
+</html>
