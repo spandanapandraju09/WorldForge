@@ -209,8 +209,11 @@ img {
 }
 
 .wf-btn:disabled {
-  opacity: 0.48;
+  opacity: 0.46;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  filter: none;
 }
 
 .wf-btn--sm {

@@ -53,8 +53,6 @@ export default function DashboardPage() {
     pressedKeys,
     actionOffset,
     activityLog,
-    startSimulation,
-    pauseSimulation,
     resetSimulation,
     triggerActionStart,
     triggerActionEnd,
@@ -74,11 +72,9 @@ export default function DashboardPage() {
         : 'wf-badge wf-badge--lavender';
 
   const statusIndicator =
-    status === 'Running' ? 'running' : status === 'Paused' ? 'paused' : 'ready';
+    status === 'Running' ? 'running' : status === 'Paused' ? 'paused' : 'idle';
 
   const tickRateMs = settings.tickRateMs || 400;
-  const simulationFps = status === 'Running' ? (1000 / tickRateMs).toFixed(1) : '0.0';
-  const targetFps = (1000 / tickRateMs).toFixed(1);
 
   const renderMainContent = () => {
     if (activeSection === 'environment') {
@@ -240,9 +236,9 @@ export default function DashboardPage() {
               value={tickRateMs}
               onChange={(e) => updateSettings({ tickRateMs: Number(e.target.value) })}
             >
-              <option value={200}>Fast (200 ms • 5.0 FPS)</option>
-              <option value={400}>Balanced (400 ms • 2.5 FPS)</option>
-              <option value={800}>Slow (800 ms • 1.3 FPS)</option>
+              <option value={200}>Fast (200 ms interval)</option>
+              <option value={400}>Balanced (400 ms interval)</option>
+              <option value={800}>Slow (800 ms interval)</option>
             </select>
           </div>
 
@@ -290,13 +286,9 @@ export default function DashboardPage() {
               pastel="pink"
             />
             <MetricCard
-              label="Simulation FPS"
-              value={`${simulationFps} FPS`}
-              subtitle={
-                status === 'Running'
-                  ? `Demo ticker (${tickRateMs} ms)`
-                  : `Configured rate: ${targetFps} FPS`
-              }
+              label="Simulation Time"
+              value={formatSimTime(simTimeSeconds)}
+              subtitle={`Demo tick interval: ${tickRateMs} ms`}
               icon={Gauge}
               pastel="blue"
             />
@@ -326,16 +318,7 @@ export default function DashboardPage() {
               isExpanded={isPreviewExpanded}
               onToggleExpand={() => setIsPreviewExpanded((prev) => !prev)}
             >
-              <SimulationControls
-                status={status}
-                frameCount={frameCount}
-                simTimeSeconds={simTimeSeconds}
-                tickRateMs={tickRateMs}
-                onChangeTickRate={(ms) => updateSettings({ tickRateMs: ms })}
-                onPlay={startSimulation}
-                onPause={pauseSimulation}
-                onReset={resetSimulation}
-              />
+              <SimulationControls />
             </EnvironmentPreview>
 
             {isSimulationFocus && <ActivityLog entries={activityLog} />}

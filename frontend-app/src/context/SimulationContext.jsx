@@ -35,7 +35,7 @@ export function SimulationProvider({ children }) {
   const [uploadedEnv, setUploadedEnv] = useState(() => loadEnvironment());
   const [settings, setSettings] = useState(() => loadSettings() || DEFAULT_SETTINGS);
 
-  const [status, setStatus] = useState('Ready'); // 'Ready' | 'Running' | 'Paused'
+  const [status, setStatus] = useState('Idle'); // 'Idle' | 'Running' | 'Paused'
   const [frameCount, setFrameCount] = useState(0);
   const [actionCount, setActionCount] = useState(0);
   const [simTimeSeconds, setSimTimeSeconds] = useState(0);
@@ -73,7 +73,7 @@ export function SimulationProvider({ children }) {
       setFrameCount(0);
       setActionCount(0);
       setSimTimeSeconds(0);
-      setStatus('Ready');
+      setStatus('Idle');
       setLastAction('None');
       setPressedKeys([]);
       setActionOffset({ x: 0, y: 0, zoom: 1, pulse: false });
@@ -138,15 +138,24 @@ export function SimulationProvider({ children }) {
   }, [appendLog]);
 
   const resetSimulation = useCallback(() => {
-    setStatus('Ready');
+    setStatus('Idle');
     setFrameCount(0);
     setActionCount(0);
     setSimTimeSeconds(0);
     setLastAction('None');
     setPressedKeys([]);
     setActionOffset({ x: 0, y: 0, zoom: 1, pulse: false });
-    appendLog('Simulation reset to initial state.', 'system');
+    appendLog('Simulation reset to Idle state.', 'system');
   }, [appendLog]);
+
+  const canReset =
+    status !== 'Idle' ||
+    frameCount > 0 ||
+    actionCount > 0 ||
+    lastAction !== 'None' ||
+    actionOffset.x !== 0 ||
+    actionOffset.y !== 0 ||
+    actionOffset.zoom !== 1;
 
   const triggerActionStart = useCallback(
     (actionObj) => {
@@ -211,6 +220,7 @@ export function SimulationProvider({ children }) {
     settings,
     updateSettings,
     status,
+    canReset,
     frameCount,
     actionCount,
     simTimeSeconds,

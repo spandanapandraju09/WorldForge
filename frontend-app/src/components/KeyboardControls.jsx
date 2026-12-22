@@ -31,7 +31,7 @@ export default function KeyboardControls({
   pressedKeys = [],
   activeAction,
   lastAction,
-  simulationStatus = 'Ready',
+  simulationStatus = 'Idle',
   onActionStart,
   onActionEnd,
 }) {

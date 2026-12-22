@@ -109,7 +109,7 @@ export default function EnvironmentPreview({
         : 'wf-badge wf-badge--lavender';
 
   const stateClass =
-    status === 'Running' ? 'is-running' : status === 'Paused' ? 'is-paused' : 'is-ready';
+    status === 'Running' ? 'is-running' : status === 'Paused' ? 'is-paused' : 'is-idle';
 
   const transformStyle = enableMotionPreview
     ? {

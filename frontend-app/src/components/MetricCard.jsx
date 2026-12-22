@@ -8,7 +8,7 @@ export default function MetricCard({
   subtitle,
   icon: Icon,
   pastel = 'lavender',
-  statusIndicator = null, // 'running' | 'paused' | 'ready' | null
+  statusIndicator = null, // 'running' | 'paused' | 'idle' | null
 }) {
   return (
     <article className={`wf-metric-card wf-metric-card--${pastel}`}>
