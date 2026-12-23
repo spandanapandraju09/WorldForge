@@ -1,11 +1,14 @@
+import logging
 import struct
 import zlib
 from typing import Literal
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict
 
 from app.simulation import simulation
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/agent", tags=["Agent"])
 
@@ -32,7 +35,13 @@ def reset():
 
 @router.post("/step")
 def step(request: Step):
-    return simulation.step(request.action)
+    if request.action not in simulation.directions:
+        raise HTTPException(status_code=422, detail=f"Unsupported action: {request.action}")
+    try:
+        return simulation.step(request.action)
+    except Exception as exc:
+        logger.exception("Simulation step failed")
+        raise HTTPException(status_code=503, detail="Simulation step failed") from exc
 
 
 def png_chunk(tag, data):

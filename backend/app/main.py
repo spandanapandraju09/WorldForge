@@ -4,12 +4,16 @@ from fastapi import FastAPI
 
 from app.agent import router as agent_router
 from app.streaming import router, close_peer
+from app.simulation import simulation
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    yield
-    await close_peer()
+    simulation.configure()
+    try:
+        yield
+    finally:
+        await close_peer()
 
 
 app = FastAPI(

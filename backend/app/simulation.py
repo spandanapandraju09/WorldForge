@@ -1,4 +1,6 @@
 """One shared sandbox per server process, independent of WebRTC reconnects."""
+import os
+from pathlib import Path
 from threading import RLock
 
 import numpy as np
@@ -41,4 +43,54 @@ class Simulation:
         return image
 
 
-simulation = Simulation()
+def build_engine(env=None, repo_root=None):
+    """Create the selected engine at application startup.
+
+    Dummy is always the default. Torch is loaded only for explicit motion_vae.
+    A model startup failure is reported instead of silently serving dummy frames.
+    """
+    env = os.environ if env is None else env
+    root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
+    engine = env.get("WORLDFORGE_ENGINE", "dummy")
+    if engine == "dummy":
+        return Simulation()
+    if engine != "motion_vae":
+        raise ValueError(f"Unknown WORLDFORGE_ENGINE: {engine}")
+
+    from app.model_inference import ModelSimulation, MotionVAEPredictor
+
+    checkpoint = root / env.get("WORLDFORGE_CHECKPOINT", "artifacts/phase5/motion_320.pt")
+    seed_path = root / env.get("WORLDFORGE_SEED", "artifacts/phase7/ticket_hall_0/frame_00.png")
+    predictor = MotionVAEPredictor(root, checkpoint, device=env.get("WORLDFORGE_DEVICE", "cpu"))
+    return ModelSimulation(predictor, predictor.read_seed(seed_path))
+
+
+class SimulationController:
+    """Stable reference shared by the API and video track.
+
+    Engine selection is performed at startup before accepting requests.
+    """
+    def __init__(self):
+        self._engine = Simulation()
+
+    def configure(self, env=None, repo_root=None):
+        self._engine = build_engine(env, repo_root)
+
+    @property
+    def directions(self):
+        return self._engine.directions
+
+    def state(self):
+        return self._engine.state()
+
+    def reset(self):
+        return self._engine.reset()
+
+    def step(self, action):
+        return self._engine.step(action)
+
+    def render(self):
+        return self._engine.render()
+
+
+simulation = SimulationController()

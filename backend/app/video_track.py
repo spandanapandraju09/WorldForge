@@ -11,15 +11,8 @@ class SimulationVideoTrack(VideoStreamTrack):
 
     async def recv(self):
         pts, time_base = await self.next_timestamp()
-
         image = simulation.render()
-
-        frame = VideoFrame.from_ndarray(
-            image,
-            format="rgb24"
-        )
-
+        frame = VideoFrame.from_ndarray(image, format="rgb24")
         frame.pts = pts
         frame.time_base = time_base
-
         return frame
