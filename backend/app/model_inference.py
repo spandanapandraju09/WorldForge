@@ -98,6 +98,7 @@ class ModelSimulation:
     While inference runs, render returns the last completed frame.
     """
 
+    engine = "motion_vae"
     directions = ACTION_IDS.copy()
 
     def __init__(self, predictor: Predictor, seed: np.ndarray):
@@ -106,18 +107,31 @@ class ModelSimulation:
         self._seed = _validate(seed, self.width, self.height).copy()
         self._step_lock = Lock()
         self._state_lock = RLock()
+        self._seed_revision = 0
+        self._seed_source = "configured"
         self.reset()
 
     def state(self) -> dict:
         with self._state_lock:
-            return {"engine": "motion_vae", "steps": self.steps,
+            return {"engine": self.engine, "steps": self.steps,
                     "width": self.width, "height": self.height,
-                    "actions": list(self.directions)}
+                    "actions": list(self.directions), "supports_seed_upload": True,
+                    "seed_revision": self._seed_revision, "seed_source": self._seed_source}
 
     def reset(self) -> dict:
         with self._step_lock, self._state_lock:
             self._frame = self._seed.copy()
             self.steps = 0
+            return self.state()
+
+    def replace_seed(self, seed: np.ndarray) -> dict:
+        validated = _validate(seed, self.width, self.height).copy()
+        with self._step_lock, self._state_lock:
+            self._seed = validated
+            self._frame = validated.copy()
+            self.steps = 0
+            self._seed_revision += 1
+            self._seed_source = "uploaded"
             return self.state()
 
     def step(self, action: str) -> dict:

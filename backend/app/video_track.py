@@ -6,8 +6,8 @@ from app.simulation import simulation
 
 class SimulationVideoTrack(VideoStreamTrack):
 
-    def apply_action(self, action):
-        simulation.step(action)
+    def apply_action(self, action, generation=None):
+        simulation.step(action, generation=generation)
 
     async def recv(self):
         pts, time_base = await self.next_timestamp()

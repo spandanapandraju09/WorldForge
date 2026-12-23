@@ -1,12 +1,14 @@
+import asyncio
 import logging
 import struct
 import zlib
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict
 
-from app.simulation import simulation
+from app.seed_image import FORMATS, MAX_SEED_BYTES, InvalidSeed, SeedTooLarge
+from app.simulation import SeedUnavailable, simulation
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +44,48 @@ def step(request: Step):
     except Exception as exc:
         logger.exception("Simulation step failed")
         raise HTTPException(status_code=503, detail="Simulation step failed") from exc
+
+
+@router.post("/seed", openapi_extra={"requestBody": {
+    "required": True,
+    "content": {mime: {"schema": {"type": "string", "format": "binary"}} for mime in FORMATS}
+}})
+async def upload_seed(request: Request):
+    """Replace the initial model frame with raw PNG, JPEG or WebP bytes."""
+    if not simulation.supports_seed_upload:
+        raise HTTPException(status_code=409, detail="Seed upload requires the motion_vae engine")
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type not in FORMATS:
+        raise HTTPException(status_code=415, detail="Use image/png, image/jpeg or image/webp")
+    # Stream into bounded memory, including requests without Content-Length.
+    length = request.headers.get("content-length")
+    if length is not None:
+        try:
+            length = int(length)
+            if length < 0:
+                raise ValueError()
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid Content-Length")
+        if length > MAX_SEED_BYTES:
+            raise HTTPException(status_code=413, detail="Image exceeds 10 MiB")
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(chunk) > MAX_SEED_BYTES - len(data):
+            raise HTTPException(status_code=413, detail="Image exceeds 10 MiB")
+        data.extend(chunk)
+    if not data:
+        raise HTTPException(status_code=400, detail="Image is empty")
+    try:
+        return await asyncio.to_thread(simulation.set_seed, bytes(data), content_type)
+    except SeedUnavailable as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except SeedTooLarge as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
+    except InvalidSeed as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Seed initialization failed")
+        raise HTTPException(status_code=503, detail="Seed initialization failed") from exc
 
 
 def png_chunk(tag, data):

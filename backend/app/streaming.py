@@ -80,7 +80,7 @@ async def receive_offer(offer: Offer):
                     send_reply(channel, {"ok": False, "action": message,
                                          "error": "Unsupported action"})
                     return
-                if not actions.submit(channel, message):
+                if not actions.submit(channel, message, generation=simulation.generation):
                     send_reply(channel, {"ok": False, "action": message,
                                          "error": "Action queue full or closed"})
 
