@@ -22,7 +22,7 @@ const DEFAULT_ENVIRONMENT = {
   initializedAt: null,
 };
 
-function createLogEntry(message, type = 'info') {
+function createLogEntry(message, type = 'environment_updated') {
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     timestamp: formatTimestamp(new Date()),
@@ -36,6 +36,9 @@ export function SimulationProvider({ children }) {
   const [settings, setSettings] = useState(() => loadSettings() || DEFAULT_SETTINGS);
 
   const [status, setStatus] = useState('Idle'); // 'Idle' | 'Running' | 'Paused'
+  const statusRef = useRef('Idle');
+  const uploadedEnvRef = useRef(uploadedEnv);
+
   const [frameCount, setFrameCount] = useState(0);
   const [actionCount, setActionCount] = useState(0);
   const [simTimeSeconds, setSimTimeSeconds] = useState(0);
@@ -51,36 +54,59 @@ export function SimulationProvider({ children }) {
   const [activityLog, setActivityLog] = useState(() => [
     createLogEntry(
       loadEnvironment()
-        ? 'Environment loaded from session storage.'
+        ? 'Environment loaded from browser storage.'
         : 'Default sample environment loaded.',
-      'system'
+      'environment_updated'
     ),
   ]);
 
   const pulseTimeoutRef = useRef(null);
 
-  const appendLog = useCallback((message, type = 'info') => {
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  useEffect(() => {
+    uploadedEnvRef.current = uploadedEnv;
+  }, [uploadedEnv]);
+
+  const appendLog = useCallback((message, type = 'environment_updated') => {
     setActivityLog((prev) => [createLogEntry(message, type), ...prev].slice(0, 60));
+  }, []);
+
+  const clearActivityLog = useCallback(() => {
+    setActivityLog([]);
   }, []);
 
   const currentEnvironment = uploadedEnv || DEFAULT_ENVIRONMENT;
 
   const setEnvironment = useCallback(
     (envData) => {
+      const hadExistingUpload = Boolean(uploadedEnvRef.current);
+      uploadedEnvRef.current = envData;
       setUploadedEnv(envData);
+
       const saved = saveEnvironment(envData);
       setStorageWarning(Boolean(envData && !saved));
       setFrameCount(0);
       setActionCount(0);
       setSimTimeSeconds(0);
+      statusRef.current = 'Idle';
       setStatus('Idle');
       setLastAction('None');
       setPressedKeys([]);
       setActionOffset({ x: 0, y: 0, zoom: 1, pulse: false });
-      appendLog(
-        envData ? `Environment initialized: ${envData.fileName}.` : 'Restored default sample environment.',
-        'system'
-      );
+
+      if (envData) {
+        appendLog(
+          hadExistingUpload
+            ? `Environment replaced with "${envData.fileName}".`
+            : `Uploaded "${envData.fileName}" as starting environment.`,
+          hadExistingUpload ? 'environment_updated' : 'image_uploaded'
+        );
+      } else {
+        appendLog('Restored default sample environment.', 'environment_updated');
+      }
     },
     [appendLog]
   );
@@ -111,33 +137,33 @@ export function SimulationProvider({ children }) {
   }, [status, settings.tickRateMs]);
 
   const startSimulation = useCallback(() => {
-    setStatus((prev) => {
-      if (prev === 'Running') return prev;
-      appendLog(prev === 'Paused' ? 'Simulation resumed.' : 'Simulation started.', 'status');
-      return 'Running';
-    });
+    const prev = statusRef.current;
+    if (prev === 'Running') return;
+    statusRef.current = 'Running';
+    setStatus('Running');
+    appendLog(
+      prev === 'Paused' ? 'Simulation resumed from paused state.' : 'Simulation started.',
+      'started'
+    );
   }, [appendLog]);
 
   const pauseSimulation = useCallback(() => {
-    setStatus((prev) => {
-      if (prev !== 'Running') return prev;
-      appendLog('Simulation paused.', 'status');
-      return 'Paused';
-    });
+    if (statusRef.current !== 'Running') return;
+    statusRef.current = 'Paused';
+    setStatus('Paused');
+    appendLog('Simulation paused.', 'paused');
   }, [appendLog]);
 
   const toggleSimulation = useCallback(() => {
-    setStatus((prev) => {
-      if (prev === 'Running') {
-        appendLog('Simulation paused.', 'status');
-        return 'Paused';
-      }
-      appendLog(prev === 'Paused' ? 'Simulation resumed.' : 'Simulation started.', 'status');
-      return 'Running';
-    });
-  }, [appendLog]);
+    if (statusRef.current === 'Running') {
+      pauseSimulation();
+    } else {
+      startSimulation();
+    }
+  }, [pauseSimulation, startSimulation]);
 
   const resetSimulation = useCallback(() => {
+    statusRef.current = 'Idle';
     setStatus('Idle');
     setFrameCount(0);
     setActionCount(0);
@@ -145,7 +171,7 @@ export function SimulationProvider({ children }) {
     setLastAction('None');
     setPressedKeys([]);
     setActionOffset({ x: 0, y: 0, zoom: 1, pulse: false });
-    appendLog('Simulation reset to Idle state.', 'system');
+    appendLog('Simulation reset to Idle state.', 'reset');
   }, [appendLog]);
 
   const canReset =
@@ -170,7 +196,7 @@ export function SimulationProvider({ children }) {
 
       setActionCount((prev) => prev + 1);
       setLastAction(actionObj.label);
-      appendLog(`Action detected: ${actionObj.label}.`, 'action');
+      appendLog(`${actionObj.label} (${actionObj.key})`, 'keyboard_action');
 
       // Apply subtle bounded spatial transform for frontend preview feedback
       setActionOffset((prev) => {
@@ -231,6 +257,7 @@ export function SimulationProvider({ children }) {
     actionOffset,
     activityLog,
     appendLog,
+    clearActivityLog,
     startSimulation,
     pauseSimulation,
     toggleSimulation,

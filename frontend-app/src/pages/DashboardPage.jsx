@@ -52,7 +52,6 @@ export default function DashboardPage() {
     pressedKey,
     pressedKeys,
     actionOffset,
-    activityLog,
     resetSimulation,
     triggerActionStart,
     triggerActionEnd,
@@ -321,7 +320,7 @@ export default function DashboardPage() {
               <SimulationControls />
             </EnvironmentPreview>
 
-            {isSimulationFocus && <ActivityLog entries={activityLog} />}
+            {isSimulationFocus && <ActivityLog />}
           </div>
 
           <div className={`wf-workspace-col ${isPreviewExpanded ? 'wf-workspace-col--row' : ''}`}>
@@ -335,7 +334,7 @@ export default function DashboardPage() {
               onActionEnd={triggerActionEnd}
             />
 
-            {!isSimulationFocus && <ActivityLog entries={activityLog} />}
+            {!isSimulationFocus && <ActivityLog />}
           </div>
         </div>
       </div>
